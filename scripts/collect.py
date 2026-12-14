@@ -1,4 +1,4 @@
-"""기업마당 API와 기관 RSS를 가져와 공개 가능한 공고 필드만 갱신한다."""
+"""기업마당 API, 국고보조사업 공모 API, 기관 RSS를 가져와 공개 가능한 공고 필드만 갱신한다."""
 import json
 import os
 import re
@@ -12,6 +12,7 @@ from urllib.request import Request, urlopen
 
 from catalog import KST, ROOT, normalize, notice_key, official_url, read_json
 import feeds
+import moef
 from rules import EXCLUDES, INSTITUTIONS, PROGRAMS, text_only, topics_in
 
 BASE = "https://www.bizinfo.go.kr"
@@ -156,6 +157,17 @@ def main():
             failures.append(f"기업마당({type(error).__name__})")
     else:
         print("기업마당 인증키가 없어 기업마당 수집은 건너뜁니다.")
+
+    key = os.getenv("DATA_GO_KR_API_KEY", "").strip()
+    if key:
+        try:
+            results["bojo"] = moef.collect(key, today)
+        except (OSError, ValueError) as error:
+            # 요청 주소에 인증키가 들어 있으므로 예외 종류와 결과 코드만 남긴다.
+            detail = str(error) if isinstance(error, moef.ApiError) else ""
+            failures.append(f"국고보조사업 공모({type(error).__name__}{' ' + detail if detail else ''})")
+    else:
+        print("공공데이터포털 인증키가 없어 국고보조사업 공모 수집은 건너뜁니다.")
 
     known = {notice_key(row): row for row in read_json(SNAPSHOT)["notices"]}
     robots = feeds.Robots()

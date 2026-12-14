@@ -53,6 +53,8 @@ python3 -m http.server 8001 --bind 127.0.0.1 --directory dist-demo
 3. **Actions → 지원사업 수집 및 배포 → Run workflow**로 첫 수집을 실행합니다. 이후 `.github/workflows/publish.yml`이 기본 브랜치 `main`에서 매일 **08:17 한국 시간**에 실행됩니다. GitHub 대기열에 따라 늦어질 수 있습니다.
 4. 성공 시 `data/automatic.json`에 공고와 출처별 성공 시각이 저장됩니다. API 오류가 나면 그 파일을 그대로 두고 직전 데이터로 배포합니다. 실패는 Actions 결과에도 표시됩니다. API에서 항목이 내려간 사유는 알 수 없으므로 기존 항목은 저장해 두며, 확인된 마감일이 지나면 화면에서 자동으로 마감됩니다.
 
+**국고보조사업 공모 API.** [공공데이터포털](https://www.data.go.kr/data/15156853/openapi.do)에서 **기획예산처_국고보조금 공모사업 상세**를 활용신청하고, 마이페이지의 일반 인증키를 GitHub Secret `DATA_GO_KR_API_KEY`로 넣습니다. 같은 예약 실행에서 올해·내년 사업연도 공모를 받아, 분야 단어가 있고 기관·단체가 신청하는 공모만 `bojo` 출처로 저장합니다. 공고명·소관 부처·접수 기간·보조금통합포털 공고 링크만 쓰고, 지원 자격·금액·신청 지역은 빈칸으로 둡니다.
+
 **기관 RSS 자동 수집.** `data/sources.json`에서 `feed` 설정이 있는 출처(`mode: "rss"`)는 같은 예약 실행에서 RSS를 받아 옵니다. 인증키가 필요 없습니다. 지금은 보건복지부, 성평등가족부, 문화체육관광부, 국가아동권리보장원, 아름다운재단, 바보의나눔, 강원랜드사회공헌재단, 다음세대재단, 서울특별시가 대상입니다.
 
 - **고르는 기준.** 제목의 분야 단어와 기관 대상 공모 표현(수행기관 모집, 공모사업 등)으로 고르고, 채용·선정 결과·포상·입찰·개인 선발 같은 글은 뺍니다. 기관 공모만 올리는 곳(`trusted: true`)은 제목에 기관 단어가 없어도 받고, 분야 단어가 없으면 `fields` 기본값을 씁니다.
@@ -61,7 +63,7 @@ python3 -m http.server 8001 --bind 127.0.0.1 --directory dist-demo
 - **실패.** 한 출처가 실패해도 다른 출처의 결과는 저장하고, 실패한 출처는 직전 공고를 유지합니다. 모든 출처가 실패했을 때만 Actions가 실패로 표시됩니다.
 - **RSS 출처 추가.** 출처에 `"mode": "rss"`와 `"feed": {"url": RSS 주소, "fields": [기본 분야], "trusted": 기관 공모만 올리는 곳인지, "id": 공고 번호가 든 주소 변수, "detail": 상세 페이지에서 날짜를 읽을지, "base": 상대 링크의 기준 주소}`를 넣습니다. RSS 링크가 `#view/번호`로 끝나면 `"fragment_id"`에 번호를 붙일 주소 변수 이름을 적습니다.
 
-로컬에서 수집할 때는 터미널 세션에 `BIZINFO_API_KEY` 환경 변수를 설정한 다음 `python3 scripts/collect.py`와 `python3 scripts/build.py`를 실행합니다. 키가 없으면 수집을 건너뛰고 현재 파일로 빌드합니다. 배포에 사용하는 브랜치에 이름이 다르거나 봇이 커밋할 수 없는 보호 규칙이 있으면 워크플로의 `main`과 쓰기 권한을 저장소 설정에 맞게 조정합니다. 공개 저장소가 60일 동안 활동이 없으면 GitHub에서 예약 실행을 끌 수 있으므로 Actions 탭에서 다시 활성화하면 됩니다. [GitHub 예약 실행 공식 안내](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+로컬에서 수집할 때는 터미널 세션에 `BIZINFO_API_KEY`, `DATA_GO_KR_API_KEY` 환경 변수를 설정한 다음 `python3 scripts/collect.py`와 `python3 scripts/build.py`를 실행합니다. 키가 없으면 수집을 건너뛰고 현재 파일로 빌드합니다. 배포에 사용하는 브랜치에 이름이 다르거나 봇이 커밋할 수 없는 보호 규칙이 있으면 워크플로의 `main`과 쓰기 권한을 저장소 설정에 맞게 조정합니다. 공개 저장소가 60일 동안 활동이 없으면 GitHub에서 예약 실행을 끌 수 있으므로 Actions 탭에서 다시 활성화하면 됩니다. [GitHub 예약 실행 공식 안내](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
 
 **출처를 추가하려면** 공식 공고 게시판, 이용 조건, API·RSS 문서, 반환 항목을 [출처 조사표](SOURCES.md)에 적습니다. `data/sources.json`에 기관 코드와 `name`, `mode`, `url`을 추가합니다. 수동 출처는 `mode: "csv"`로 두고 CSV에 공고를 적으면 됩니다. 자동 출처는 응답을 `scripts/catalog.py`가 검증하는 형식으로 변환하는 코드를 추가하고, 출처별 성공 시각을 갱신합니다. 원본 ID가 유지되는 정정과 응답 오류 때 이전 데이터가 유지되는지 확인한 뒤 예약 작업에 넣습니다.
 

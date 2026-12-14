@@ -26,7 +26,7 @@
   },
   "bojo": {
     "name": "보조금통합포털(국고·지방 보조사업 공모)",
-    "mode": "csv",
+    "mode": "api",
     "url": "https://www.bojo.go.kr/bojo.do"
   },
   "mohw": {

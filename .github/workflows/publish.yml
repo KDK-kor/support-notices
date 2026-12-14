@@ -29,12 +29,13 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: 기업마당 갱신
+      - name: 공고 자동 수집
         id: collect
         if: github.event_name != 'push'
         continue-on-error: true
         env:
           BIZINFO_API_KEY: ${{ secrets.BIZINFO_API_KEY }}
+          DATA_GO_KR_API_KEY: ${{ secrets.DATA_GO_KR_API_KEY }}
         run: python3 scripts/collect.py
       - uses: actions/configure-pages@v5
         id: pages

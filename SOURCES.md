@@ -23,7 +23,7 @@
 | 코드 | 기관 | 수집 방법 | 이용 조건·비고 |
 | --- | --- | --- | --- |
 | `bojo` | [보조금통합포털](https://www.bojo.go.kr/bojo.do) 공모사업 목록 | 로그인 없이 국고(e나라도움)·지방(보탬e 일부) 공모 조회. 공모마다 고정 링크 `bojo.do?popShareUrl=/ia/getIA005100Popup.do?&nttId=<ID>&pid=POPUP`. 2026년도 국고 사회복지 분야 492건 | robots.txt는 `/wisenut/`만 차단. 저작권 정책상 공공데이터 자유이용. 내부 목록 주소는 문서가 없어 자동 수집하지 않음 |
-| (예정) | [기획예산처 국고보조사업 공모 상세 OpenAPI](https://www.data.go.kr/data/15156853/openapi.do) `MoefOpenAPI2025/T_OPD_ASBS_PBNS_UNITY` | 공고명·공고/접수 기간·지원대상·지원예산·공고수정일시·**공고팝업URL**·시도/시군구 반환. 인증키 자동승인 | 이용허락범위 제한 없음. 실제 응답은 키 발급 후 확인 필요. 지방 공모 포함 여부 미확인 |
+| `bojo` (자동) | [기획예산처 국고보조사업 공모 상세 OpenAPI](https://www.data.go.kr/data/15156853/openapi.do) `MoefOpenAPI2025/T_OPD_ASBS_PBNS_UNITY` | 2026-12-15 연결(`scripts/moef.py`, 키는 `DATA_GO_KR_API_KEY`). 올해·내년 사업연도를 1,000행씩 받아 공고 하나로 합침. 공고명·소관 부처·접수 기간·보조금통합포털 공고 링크만 저장. 지원대상·지원조건은 기관 대상인지 가릴 때만 읽고 저장하지 않음. 시도명은 사업 소재지라 신청 지역으로 쓰지 않음 | 이용허락범위 제한 없음. 하루 10,000회 한도. 지방 공모 포함 여부 미확인 |
 | (예비) | [기획예산처 국고보조금 공모사업 OpenAPI](https://www.data.go.kr/data/15097584/openapi.do) `MoefOpenAPI/T_OPD_PBNS` | 위 API의 대체 원천. URL 필드 없음 | 이용허락범위 제한 없음 |
 | (조회만) | [보탬e 공모사업 검색](https://www.losims.go.kr/sp/pbcnBizSrch) | 전국 지자체 지방보조금 공모. 상세 `sp/pbcnBizCntt?id=<ID>&fyr=<연도>` | robots.txt가 첫 화면 외 전체 차단 → 자동 수집 금지. 사람이 확인해 CSV로 등록 |
 
