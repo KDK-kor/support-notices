@@ -79,7 +79,7 @@ class MoefTest(unittest.TestCase):
 
         def fetch(key, year, number, word):
             calls.append((key, year, number, word))
-            if word != "노인":
+            if word != "공모":
                 return page([])
             # 전체 1,500행이면 두 쪽을 받는다.
             return page([item()] if number == 1 else [item(PBLANC_POPUP_URL=LINK.replace("777", "778"))], total=1500)
@@ -87,7 +87,7 @@ class MoefTest(unittest.TestCase):
         rows = moef.collect("a%2Bb", TODAY, fetch, log=lambda _: None)
         self.assertEqual(len(rows), 2)
         self.assertEqual(calls[0][0], "a+b")
-        self.assertEqual([c[1:3] for c in calls if c[3] == "노인"], [(2026, 1), (2026, 2), (2027, 1), (2027, 2)])
+        self.assertEqual([c[1:3] for c in calls if c[3] == "공모"], [(2026, 1), (2026, 2), (2027, 1), (2027, 2)])
         self.assertEqual(len(calls), 2 * len(moef.WORDS) + 2)
 
         single = json.dumps({"response": {"header": {"resultCode": "00"}, "body": {

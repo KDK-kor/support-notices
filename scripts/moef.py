@@ -14,15 +14,16 @@ from urllib.parse import parse_qsl, unquote, urlencode, urljoin, urlsplit
 from urllib.request import Request, urlopen
 
 from catalog import normalize, official_url
-from rules import EXCLUDES, INSTITUTIONS, TOPIC_WORDS, text_only, topics_in
+from rules import EXCLUDES, INSTITUTIONS, text_only, topics_in
 
 ENDPOINT = "https://apis.data.go.kr/1051000/MoefOpenAPI2025/T_OPD_ASBS_PBNS_UNITY"
 PORTAL = "https://www.bojo.go.kr"
 HOSTS = {"www.bojo.go.kr", "bojo.go.kr"}
 ROWS = 1000          # 한 번에 받을 수 있는 최대 건수
 MAX_PAGES = 10       # 검색어 하나당 최대 페이지
-# 전체 21만여 행 중 공고가 달린 행은 1할 남짓이다. 공고명 조건(부분 일치)으로 분야 단어마다 받는다.
-WORDS = tuple(dict.fromkeys(word for words in TOPIC_WORDS.values() for word in words))
+# 전체 21만여 행 중 공고가 달린 행은 1할 남짓이다. 공고명 조건(부분 일치)으로 공모 표현이 든 공고만 받고
+# 분야는 받은 뒤 고른다. 요청 한 번에 15초가량 걸려 검색어를 적게 둔다(분야 단어 58개로는 30분).
+WORDS = ("공모", "모집", "기관", "지원사업")
 MAX_BYTES = 32 * 1024 * 1024
 FRESH_DAYS = 45      # 접수 마감을 모르는 공고는 공고 시작 후 이 기간만 둔다
 DAY = re.compile(r"(\d{4})[-./]?(\d{2})[-./]?(\d{2})(?:[T ]?(\d{2}):?(\d{2}))?")
@@ -105,7 +106,7 @@ def notice_id(link, row):
     return "moef-" + hashlib.sha256(basis.encode()).hexdigest()[:16]
 
 
-def parse(rows, today, checked_on, why=None):
+def parse(rows, today, checked_on, why=None, samples=None):
     """같은 공고가 지역·보조사업별로 여러 행이므로 공고 하나로 합친다. why에 뺀 이유를 센다."""
     found = {}
     why = Counter() if why is None else why
@@ -132,6 +133,8 @@ def parse(rows, today, checked_on, why=None):
             continue
         if not INSTITUTIONS.search(scope):
             why["기관 대상 아님"] += 1
+            if samples is not None and len(samples) < 5:
+                samples.append(get("SPORT_TRGET_CN")[:60])
             continue
         start = day(get("RCEPT_BEGIN_DE")) or day(get("PBLANC_BEGIN_DE"))
         end = day(get("RCEPT_END_DE")) or day(get("PBLANC_END_DE"))
@@ -203,7 +206,7 @@ def collect(key, today, fetch=fetch_page, log=notice):
             f"변수 {sorted(k for k, _ in parse_qsl(sample.query))} · 접수마감 예 "
             f"{[raw(row, 'RCEPT_END_DE') for row in rows[:3]]} 공고종료 예 "
             f"{[raw(row, 'PBLANC_END_DE') for row in rows[:3]]}")
-    why = Counter()
-    result = parse(rows, today, today.isoformat(), why)
-    log(f"국고보조사업 공모 · 요청 {calls}회 · 행 {len(rows)} → 공고 {len(result)}건 · {dict(why.most_common())}")
+    why, samples = Counter(), []
+    result = parse(rows, today, today.isoformat(), why, samples)
+    log(f"국고보조사업 공모 · 요청 {calls}회 · 행 {len(rows)} → 공고 {len(result)}건 · {dict(why.most_common())} · 기관 대상 아님 예 {samples}")
     return result
