@@ -130,7 +130,6 @@ def page(title, description, body, base="./", verification="", page_id="", head=
 <a class="skip" href="#main">본문으로 이동</a>
 <header class="site-header"><div class="frame header-inner">
 <a class="brand" href="{base}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> 지원사업 모음</a>
-<nav aria-label="주 메뉴"><a href="{base}#sources">수집 출처</a></nav>
 </div></header>
 {body}
 <footer class="site-footer"><div class="frame"><strong>지원사업 모음</strong><p>신청과 문의는 각 주최 기관의 공식 공고를 확인해 주세요.</p></div></footer>
@@ -150,73 +149,39 @@ def options(values, label):
     )
 
 
-def sources_html(sources, last_success, rows):
-    items = []
-    listed = {row["source"] for row in rows}
-    waiting = 0
-    for source, config in sources.items():
-        if config["mode"] != "api" and source not in listed:
-            waiting += 1
-            continue
-        last = last_success.get(source)
-        if last:
-            stamp = datetime.fromisoformat(last).astimezone(KST)
-            update = f'마지막 자동 수집 {stamp:%Y.%m.%d %H:%M} KST'
-        elif config["mode"] == "api":
-            update = "자동 수집 성공 기록 없음"
-        else:
-            checks = [row["checked_on"] for row in rows if row["source"] == source]
-            update = f'최근 직접 확인 {max(checks)}' if checks else "등록된 공고 없음"
-        mode = "API" if config["mode"] == "api" else "CSV"
-        items.append(f'<li><a href="{esc(config["url"])}" target="_blank" rel="noopener noreferrer">'
-                     f'{esc(config["name"])}</a><span class="source-mode">{mode}</span>'
-                     f'<small>{esc(update)}</small></li>')
-    if waiting:
-        items.append(f'<li class="source-more">그 밖에 공식 게시판 {waiting}곳을 직접 확인합니다.'
-                     '<small>공고가 등록되면 이 목록에 표시됩니다.</small></li>')
-    return "".join(items)
-
-
-def home(rows, sources, last_success, ads, demo):
+def home(rows, ads, demo):
     status_options = (
         '<option value="open" selected>접수 중</option><option value="soon">접수 예정</option>'
         '<option value="closed">마감</option><option value="unknown">원문 확인</option>'
         '<option value="">전체 상태</option>'
     )
+    topics = '<button type="button" class="topic" data-field="" aria-pressed="true">전체</button>' + "".join(
+        f'<button type="button" class="topic" data-field="{esc(item)}" aria-pressed="false">{esc(item)}</button>'
+        for item in TOPICS)
     banner = '<p class="demo-banner">개발용 미리보기 · 가상 공고가 포함되어 있습니다.</p>' if demo else ""
     return f"""
-<main id="main">
-<section class="hero">
-<div class="frame hero-inner">
-<p class="hero-kicker">복지 분야 지원사업 · 공모사업</p>
-<h1>지원사업 찾기</h1>
-<p class="hero-copy">우리 기관에 맞는 공고를 찾고, 공식 신청 안내를 확인하세요.</p>
-</div>
-</section>
-<div class="frame content">
+<main id="main" class="frame content">
 {banner}
+<div class="page-head">
+<h1>지원사업·공모사업 모아보기</h1>
+<p>사회복지·아동·청소년·노인·장애인 등 복지 분야 기관이 신청할 수 있는 공고를 모았어요. 지금 접수 중인 공고 <strong id="open-count"></strong></p>
+</div>
 <form id="filters" class="filters" role="search" aria-label="공고 검색">
-<div class="search-row">
-<label for="search">공고 검색</label>
-<div class="search-field"><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" placeholder="사업명, 기관명, 신청 자격을 검색하세요" autocomplete="off"></div>
+<div class="search-field"><label class="sr-only" for="search">공고 검색</label><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" placeholder="사업명, 기관명, 신청 자격으로 검색" autocomplete="off"></div>
+<div class="filter-bar">
+<label class="sr-only" for="region">신청 가능 지역</label><select id="region" class="pill-select">{options(REGIONS, "전체 지역")}</select>
+<label class="sr-only" for="status">접수 상태</label><select id="status" class="pill-select">{status_options}</select>
+<button type="button" id="urgent" class="toggle" aria-pressed="false">마감 임박</button>
+<button class="toggle reset" type="reset">초기화</button>
+<label class="sr-only" for="sort">정렬</label><select id="sort" class="pill-select sort"><option value="deadline">마감 임박순</option><option value="recent">최근 등록순</option></select>
 </div>
-<div class="filter-row">
-<div><label for="field">사업 분야</label><select id="field">{options(TOPICS, "전체 분야")}</select></div>
-<div><label for="region">신청 가능 지역</label><select id="region">{options(REGIONS, "전체 지역")}</select></div>
-<div><label for="status">접수 상태</label><select id="status">{status_options}</select></div>
-<button class="reset" type="reset">초기화</button>
-</div>
+<div class="topic-bar" id="topics" role="group" aria-label="사업 분야"><span class="topic-label">분야</span>{topics}</div>
 </form>
 <section class="results" aria-labelledby="results-title">
-<div class="section-heading"><div class="heading-with-count"><h2 id="results-title">지원사업 공고</h2>
-<span id="result-count" aria-live="polite"></span></div><span class="sort-label">마감 가까운 순</span></div>
+<h2 id="results-title" class="result-count">공고 <span id="result-count" aria-live="polite"></span></h2>
 <div id="results"></div>
 <noscript>공고를 검색하려면 브라우저에서 JavaScript를 켜 주세요.</noscript>
 </section>
-<section class="sources" id="sources" aria-labelledby="source-title">
-<h2 id="source-title">수집 출처</h2><ul>{sources_html(sources, last_success, rows)}</ul>
-</section>
-</div>
 </main>
 {json_script("notices", rows)}
 {json_script("ads", ads)}
@@ -306,7 +271,7 @@ def build(demo=False):
         filter(None, [verification_meta(os.environ), seo_head(url, "", SITE_NAME, SITE_DESCRIPTION)]))
     write(staging / "index.html", page(
         SITE_NAME, SITE_DESCRIPTION,
-        home(rows, sources, snapshot["last_success"], ads, demo),
+        home(rows, ads, demo),
         verification=verify, page_id="home", head=home_head,
     ))
     for row in rows:

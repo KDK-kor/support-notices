@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { statusFor, deadline, matchesRegion, feedAdsVisible } = require("../app/site.js");
+const { statusFor, deadline, matchesRegion, feedAdsVisible, daysLeft, isUrgent, deadlineLabel } = require("../app/site.js");
 
 test("접수 상태를 한국 시간에 맞춰 바꾼다", () => {
   const row = { start: "2026-12-10T09:00", end: "2026-12-10T18:00" };
@@ -17,10 +17,27 @@ test("전북 필터에서 군산 공고를 포함한다", () => {
   assert.equal(matchesRegion({ regions: "" }, "군산"), false);
 });
 
-test("목록 사이 광고는 5건마다 최대 3개만 둔다", () => {
+test("목록 사이 광고는 6건마다 최대 3개만 둔다", () => {
   assert.deepEqual(feedAdsVisible(0), [false, false, false]);
   assert.deepEqual(feedAdsVisible(2), [true, false, false]);
-  assert.deepEqual(feedAdsVisible(10), [true, false, false]);
-  assert.deepEqual(feedAdsVisible(11), [true, true, false]);
+  assert.deepEqual(feedAdsVisible(12), [true, false, false]);
+  assert.deepEqual(feedAdsVisible(13), [true, true, false]);
   assert.deepEqual(feedAdsVisible(40), [true, true, true]);
+});
+
+test("마감 임박은 접수 중이고 7일 안에 마감하는 공고다", () => {
+  const now = Date.parse("2026-12-15T01:00:00Z"); // 한국 시간 12월 15일 10시
+  const row = { start: "2026-12-01", end: "2026-12-22" };
+  assert.equal(daysLeft(row, now), 7);
+  assert.equal(isUrgent(row, now), true);
+  assert.equal(isUrgent({ ...row, end: "2026-12-23" }, now), false);
+  assert.equal(isUrgent({ ...row, start: "2026-12-20" }, now), false);
+  assert.equal(daysLeft({ end: "" }, now), Infinity);
+});
+
+test("마감일은 올해면 연도를 생략해 보여 준다", () => {
+  const now = Date.parse("2026-12-15T01:00:00Z");
+  assert.equal(deadlineLabel("2026-12-17T18:00", now), "12월 17일 18:00 마감");
+  assert.equal(deadlineLabel("2027-01-05", now), "2027년 1월 5일 마감");
+  assert.equal(deadlineLabel("", now), "마감일 원문 확인");
 });

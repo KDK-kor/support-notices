@@ -19,7 +19,6 @@ function statusFor(row, now = Date.now()) {
 
 const byId = id => document.getElementById(id);
 const read = id => JSON.parse(byId(id).textContent);
-const valueOrUnknown = value => value || "원문 확인";
 
 function tag(name, text = "", className = "") {
   const node = document.createElement(name);
@@ -38,11 +37,12 @@ function link(label, url, className, external = false) {
   return anchor;
 }
 
-const AD_EVERY = 5;
+const AD_EVERY = 6;
 const AD_MAX = 3;
 const MOBILE = "(max-width: 767px)";
 
-// 목록 사이 광고 위치: 첫 광고는 처음 5건 뒤(5건 이하면 목록 끝), 이후 5건마다 최대 3개.
+// 목록 사이 광고 위치: 첫 광고는 처음 6건 뒤(6건 이하면 목록 끝), 이후 6건마다 최대 3개.
+// 6건은 카드 3열·2열 격자에서 줄이 딱 맞게 끝나는 수다.
 function feedAdsVisible(count, max = AD_MAX, every = AD_EVERY) {
   return Array.from({ length: max }, (_, index) =>
     count > 0 && (index === 0 || count > (index + 1) * every));
@@ -107,46 +107,48 @@ function startAds() {
   return config;
 }
 
+const URGENT_DAYS = 7;
+
+// 한국 날짜 기준으로 마감까지 남은 날 수.
+function daysLeft(row, now = Date.now()) {
+  if (!row.end) return Infinity;
+  return Math.round((Date.parse(row.end.slice(0, 10)) -
+    Date.parse(new Date(now + 9 * 3600000).toISOString().slice(0, 10))) / 86400000);
+}
+
+function isUrgent(row, now = Date.now()) {
+  return statusFor(row, now) === "open" && daysLeft(row, now) <= URGENT_DAYS;
+}
+
+function deadlineLabel(end, now = Date.now()) {
+  if (!end) return "마감일 원문 확인";
+  const [date, time] = end.split("T");
+  const [year, month, day] = date.split("-").map(Number);
+  const thisYear = new Date(now + 9 * 3600000).getUTCFullYear();
+  return (year === thisYear ? "" : year + "년 ") + month + "월 " + day + "일" + (time ? " " + time : "") + " 마감";
+}
+
+function badge(row, status, now) {
+  if (status !== "open") return tag("span", states[status], "badge " + status);
+  const days = daysLeft(row, now);
+  return tag("span", days === 0 ? "오늘 마감" : "D-" + days, "badge open" + (days <= 3 ? " urgent" : ""));
+}
+
 function card(row, now) {
-  const detail = "notices/" + row.id + "/";
   const status = statusFor(row, now);
-  const article = tag("article", "", "notice-card");
-  const main = tag("div", "", "notice-main");
-  const chips = tag("div", "", "chips");
-  chips.append(tag("span", states[status], "pill " + status));
-  for (const field of row.fields.split("|")) chips.append(tag("span", field, "chip"));
-  if (row.source === "demo") chips.append(tag("span", "개발용 가상 공고", "chip demo-chip"));
+  const article = tag("article", "", "notice-card " + status);
+  const top = tag("div", "", "card-top");
+  top.append(tag("span", row.fields.split("|").join(" · "), "card-field"));
+  if (row.source === "demo") top.append(tag("span", "가상", "badge demo"));
+  top.append(badge(row, status, now));
   const heading = tag("h3");
-  heading.append(link(row.title, detail));
-  const organization = tag("p", row.organization, "organization");
-  const facts = tag("dl", "", "card-facts");
-  for (const [name, value] of [
-    ["신청 자격", valueOrUnknown(row.eligibility)],
-    ["신청 가능 지역", valueOrUnknown(row.regions.replaceAll("|", " · "))],
-  ]) {
-    const group = tag("div");
-    group.append(tag("dt", name), tag("dd", value));
-    facts.append(group);
-  }
-  main.append(chips, heading, organization, facts);
-  const side = tag("div", "", "notice-side");
-  const date = tag("div", "", "card-date");
-  date.append(tag("span", "접수 마감"));
-  if (row.end) {
-    const time = tag("time", row.end.replace("T", " "));
-    time.dateTime = row.end;
-    date.append(time);
-    if (status === "open") {
-      const days = Math.round((Date.parse(row.end.slice(0, 10)) -
-        Date.parse(new Date(now + 9 * 3600000).toISOString().slice(0, 10))) / 86400000);
-      date.append(tag("span", days === 0 ? "오늘 마감" : "D−" + days, "countdown"));
-    }
-  } else {
-    date.append(tag("strong", "원문 확인"));
-  }
-  side.append(date, link("공식 공고 보기", row.official_url, "button primary", true),
-    link("공고 상세", detail, "detail-link"));
-  article.append(main, side);
+  heading.append(link(row.title, "notices/" + row.id + "/", "card-link"));
+  const regions = row.regions.split("|").filter(Boolean).join(" · ");
+  const meta = tag("p", [row.organization, regions].filter(Boolean).join(" · "), "card-meta");
+  const foot = tag("p", "", "card-foot");
+  foot.append(tag("span", deadlineLabel(row.end, now), "card-deadline"));
+  if (row.amount) foot.append(tag("span", row.amount, "card-amount"));
+  article.append(top, heading, meta, foot);
   return article;
 }
 
@@ -158,12 +160,15 @@ function matchesRegion(row, region) {
 function home() {
   const records = read("notices");
   const search = byId("search");
-  const field = byId("field");
   const region = byId("region");
   const state = byId("status");
+  const sort = byId("sort");
+  const urgent = byId("urgent");
+  const topics = Array.from(document.querySelectorAll("#topics [data-field]"));
   const results = byId("results");
   const form = byId("filters");
   const ads = startAds();
+  let field = "";
   const chunks = [];
   const feedAds = [];
   for (let index = 0; index <= AD_MAX; index++) {
@@ -178,20 +183,35 @@ function home() {
     }
   }
 
+  function setField(value) {
+    field = value;
+    for (const button of topics) button.setAttribute("aria-pressed", String(button.dataset.field === value));
+  }
+
+  function clearAll() {
+    form.reset();
+    setField("");
+    urgent.setAttribute("aria-pressed", "false");
+  }
+
   function render() {
     const now = Date.now();
     const terms = search.value.normalize("NFC").trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const onlyUrgent = urgent.getAttribute("aria-pressed") === "true";
     const matches = records.filter(row => {
       const searchable = [row.title, row.organization, row.fields, row.eligibility, row.regions]
         .join(" ").normalize("NFC").toLowerCase();
       return terms.every(term => searchable.includes(term)) &&
-        (!field.value || row.fields.split("|").includes(field.value)) &&
-        matchesRegion(row, region.value) && (!state.value || statusFor(row, now) === state.value);
+        (!field || row.fields.split("|").includes(field)) &&
+        matchesRegion(row, region.value) && (!state.value || statusFor(row, now) === state.value) &&
+        (!onlyUrgent || isUrgent(row, now));
     }).sort((a, b) => {
+      if (sort.value === "recent" && a.checked_on !== b.checked_on) return b.checked_on.localeCompare(a.checked_on);
       const left = deadline(a.end);
       const right = deadline(b.end);
       return left === right ? a.title.localeCompare(b.title, "ko") : left - right;
     });
+    byId("open-count").textContent = records.filter(row => statusFor(row, now) === "open").length + "건";
     byId("result-count").textContent = matches.length + "건";
     for (const chunk of chunks) chunk.replaceChildren();
     if (matches.length) {
@@ -204,11 +224,12 @@ function home() {
       const empty = tag("div", "", "empty");
       empty.append(tag("div", "", "empty-icon"),
         tag("h3", "조건에 맞는 공고가 없어요"),
-        tag("p", "검색어를 바꾸거나 전체 상태에서 다른 공고를 확인해 보세요."));
-      const all = tag("button", "전체 상태 보기", "button secondary");
+        tag("p", "검색어나 조건을 바꾸거나 전체 공고를 확인해 보세요."));
+      const all = tag("button", "전체 공고 보기", "button secondary");
       all.type = "button";
       all.addEventListener("click", () => {
-        search.value = field.value = region.value = state.value = "";
+        clearAll();
+        state.value = "";
         render();
         byId("results-title").setAttribute("tabindex", "-1");
         byId("results-title").focus();
@@ -220,10 +241,19 @@ function home() {
     limitVignette(results);
   }
 
+  for (const button of topics) button.addEventListener("click", () => { setField(button.dataset.field); render(); });
+  urgent.addEventListener("click", () => {
+    urgent.setAttribute("aria-pressed", String(urgent.getAttribute("aria-pressed") !== "true"));
+    render();
+  });
   form.addEventListener("submit", event => { event.preventDefault(); render(); });
   search.addEventListener("input", render);
-  for (const select of [field, region, state]) select.addEventListener("change", render);
-  form.addEventListener("reset", () => setTimeout(render));
+  for (const select of [region, state, sort]) select.addEventListener("change", render);
+  form.addEventListener("reset", () => setTimeout(() => {
+    setField("");
+    urgent.setAttribute("aria-pressed", "false");
+    render();
+  }));
   observeClock(records, render);
 }
 
@@ -249,7 +279,7 @@ function observeClock(records, render) {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { statusFor, deadline, matchesRegion, feedAdsVisible };
+  module.exports = { statusFor, deadline, matchesRegion, feedAdsVisible, daysLeft, isUrgent, deadlineLabel };
 } else if (document.body.dataset.page === "home") {
   home();
 } else if (document.body.dataset.page === "detail") {
