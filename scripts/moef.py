@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import re
+import time
 from collections import Counter
 from datetime import date, timedelta
 from urllib.parse import parse_qsl, unquote, urlencode, urljoin, urlsplit
@@ -157,8 +158,16 @@ def fetch_page(key, year, page, word):
                         "resultType": "json", "bsnsyear": year, "pblanc_nm": word})
     request = Request(ENDPOINT + "?" + params, headers={
         "User-Agent": "SupportNotices/1.0", "Accept": "application/json"})
-    with urlopen(request, timeout=60) as response:
-        payload = response.read(MAX_BYTES + 1)
+    for attempt in range(3):
+        # 요청이 많아 한두 번의 연결 오류로 전체를 버리지 않도록 잠시 쉬었다 다시 시도한다.
+        try:
+            with urlopen(request, timeout=60) as response:
+                payload = response.read(MAX_BYTES + 1)
+            break
+        except OSError:
+            if attempt == 2:
+                raise
+            time.sleep(5 * (attempt + 1))
     if len(payload) > MAX_BYTES:
         raise ValueError("API 응답 크기 초과")
     return payload
