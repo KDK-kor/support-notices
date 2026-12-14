@@ -6,4 +6,5 @@
 - 정정과 마감 연장은 기존 `source`, `source_id`를 사용한다. API 실패 시 `data/automatic.json`과 마지막 성공 시각을 보존한다.
 - 가상 공고는 `data/demo.csv`에만 넣는다. 광고는 기본 비활성 상태를 유지한다.
 - 변경 확인은 `python3 -m unittest discover -s tests`, `node --test tests/site.test.cjs`, `python3 scripts/build.py`로 한다. 필요하면 `--demo`를 사용해 모바일 화면을 확인한다.
-- 매일 09:00 Claude 예약 작업(`daily-notice-discovery`)이 검색으로 새 공고·출처를 찾는다. 공식 공고를 열어 확인한 것만 `data/notices.csv`·`data/sources.json`에 넣고, 애매한 것은 `data/review.csv`에 남긴다. 공고를 모아 둔 게시판(복지넷 등)은 발견용으로만 쓰고 원 기관 공고를 출처로 단다. 결과는 `logs/discovery/YYYY-MM-DD.md`에 적는다.
+- 매일 09:00 Claude 예약 작업(`daily-notice-discovery`)이 검색으로 새 공고·출처를 찾는다. 공식 공고를 열어 확인한 것만 `data/notices.csv`·`data/sources.json`에 넣고, 애매한 것은 `data/review.csv`에 남긴다. 공고를 모아 둔 게시판(복지넷 등)은 발견용으로만 쓰고 원 기관 공고를 출처로 단다. 결과는 `logs/discovery/YYYY-MM-DD.md`에 적는다. 테스트·빌드가 통과하면 `data/notices.csv`, `data/sources.json`, `data/review.csv`, `SOURCES.md`, `logs/discovery/`만 커밋해 `main`에 푸시한다(강제 푸시 금지).
+- 사이트 변경을 마치고 검사가 통과하면 `git pull --rebase` 후 커밋·푸시해 GitHub에 반영하고, 배포된 사이트에서 결과를 확인한다.
