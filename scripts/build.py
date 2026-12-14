@@ -1,5 +1,6 @@
 """CSV와 마지막 수집 결과로 공개용 정적 HTML을 생성한다."""
 import argparse
+import hashlib
 import html
 import json
 import os
@@ -110,7 +111,16 @@ def robots_txt(url):
     return "\n".join(lines) + "\n"
 
 
+def asset_version():
+    """CSS·JS 내용이 바뀌면 주소 끝의 ?v= 값도 바뀌어 브라우저가 옛 파일을 쓰지 않는다."""
+    digest = hashlib.sha256()
+    for filename in ("site.css", "site.js"):
+        digest.update((APP / filename).read_bytes())
+    return digest.hexdigest()[:10]
+
+
 def page(title, description, body, base="./", verification="", page_id="", head=""):
+    version = asset_version()
     verify = (f'<meta name="google-adsense-account" content="{verification}">'
               if verification else "")
     return f"""<!doctype html>
@@ -123,8 +133,8 @@ def page(title, description, body, base="./", verification="", page_id="", head=
 {head}
 <title>{esc(title)}</title>
 <link rel="icon" type="image/png" href="{base}favicon.png">
-<link rel="stylesheet" href="{base}site.css">
-<script defer src="{base}site.js"></script>
+<link rel="stylesheet" href="{base}site.css?v={version}">
+<script defer src="{base}site.js?v={version}"></script>
 </head>
 <body data-page="{page_id}">
 <a class="skip" href="#main">본문으로 이동</a>
