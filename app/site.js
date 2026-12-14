@@ -1,7 +1,7 @@
 "use strict";
 
 const states = {
-  open: "접수 중", soon: "접수 예정", closed: "마감", unknown: "원문 확인",
+  open: "접수 중", soon: "접수 예정", closed: "마감", unknown: "마감일 확인",
 };
 
 function deadline(value) {
@@ -152,6 +152,12 @@ function card(row, now) {
   return article;
 }
 
+// "신청 가능"은 마감이 지나지 않은 공고 전부다. 마감일을 모르는 공고(원문 확인)도 포함한다.
+function matchesState(row, state, now = Date.now()) {
+  const status = statusFor(row, now);
+  return !state || (state === "active" ? status !== "closed" : status === state);
+}
+
 function matchesRegion(row, region) {
   const regions = row.regions.split("|");
   return !region || regions.includes(region) || (region === "전북" && regions.includes("군산"));
@@ -203,7 +209,7 @@ function home() {
         .join(" ").normalize("NFC").toLowerCase();
       return terms.every(term => searchable.includes(term)) &&
         (!field || row.fields.split("|").includes(field)) &&
-        matchesRegion(row, region.value) && (!state.value || statusFor(row, now) === state.value) &&
+        matchesRegion(row, region.value) && matchesState(row, state.value, now) &&
         (!onlyUrgent || isUrgent(row, now));
     }).sort((a, b) => {
       if (sort.value === "recent" && a.checked_on !== b.checked_on) return b.checked_on.localeCompare(a.checked_on);
@@ -211,7 +217,7 @@ function home() {
       const right = deadline(b.end);
       return left === right ? a.title.localeCompare(b.title, "ko") : left - right;
     });
-    byId("open-count").textContent = records.filter(row => statusFor(row, now) === "open").length + "건";
+    byId("open-count").textContent = records.filter(row => matchesState(row, "active", now)).length + "건";
     byId("result-count").textContent = matches.length + "건";
     for (const chunk of chunks) chunk.replaceChildren();
     if (matches.length) {
@@ -279,7 +285,7 @@ function observeClock(records, render) {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { statusFor, deadline, matchesRegion, feedAdsVisible, daysLeft, isUrgent, deadlineLabel };
+  module.exports = { statusFor, deadline, matchesRegion, matchesState, feedAdsVisible, daysLeft, isUrgent, deadlineLabel };
 } else if (document.body.dataset.page === "home") {
   home();
 } else if (document.body.dataset.page === "detail") {

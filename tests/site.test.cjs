@@ -1,6 +1,16 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { statusFor, deadline, matchesRegion, feedAdsVisible, daysLeft, isUrgent, deadlineLabel } = require("../app/site.js");
+const { statusFor, deadline, matchesRegion, matchesState, feedAdsVisible, daysLeft, isUrgent, deadlineLabel } = require("../app/site.js");
+
+test("신청 가능은 마감일을 모르는 공고까지 포함하고 마감된 공고는 뺀다", () => {
+  const now = Date.parse("2026-12-15T01:00:00Z");
+  assert.equal(matchesState({ start: "2026-12-01", end: "2026-12-20" }, "active", now), true);
+  assert.equal(matchesState({ start: "2026-12-20", end: "2026-12-30" }, "active", now), true);
+  assert.equal(matchesState({ start: "", end: "" }, "active", now), true);
+  assert.equal(matchesState({ start: "2026-12-01", end: "2026-12-10" }, "active", now), false);
+  assert.equal(matchesState({ start: "", end: "" }, "open", now), false);
+  assert.equal(matchesState({ start: "2026-12-01", end: "2026-12-10" }, "", now), true);
+});
 
 test("접수 상태를 한국 시간에 맞춰 바꾼다", () => {
   const row = { start: "2026-12-10T09:00", end: "2026-12-10T18:00" };

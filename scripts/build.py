@@ -161,8 +161,9 @@ def options(values, label):
 
 def home(rows, ads, demo):
     status_options = (
-        '<option value="open" selected>접수 중</option><option value="soon">접수 예정</option>'
-        '<option value="closed">마감</option><option value="unknown">원문 확인</option>'
+        '<option value="active" selected>신청 가능</option>'
+        '<option value="open">접수 중</option><option value="soon">접수 예정</option>'
+        '<option value="closed">마감</option><option value="unknown">마감일 확인</option>'
         '<option value="">전체 상태</option>'
     )
     topics = '<button type="button" class="topic" data-field="" aria-pressed="true">전체</button>' + "".join(
@@ -174,7 +175,7 @@ def home(rows, ads, demo):
 {banner}
 <div class="page-head">
 <h1>지원사업·공모사업 모아보기</h1>
-<p>사회복지·아동·청소년·노인·장애인 등 복지 분야 기관이 신청할 수 있는 공고를 모았어요. 지금 접수 중인 공고 <strong id="open-count"></strong></p>
+<p>사회복지·아동·청소년·노인·장애인 등 복지 분야 기관이 신청할 수 있는 공고를 모았어요. 지금 신청할 수 있는 공고 <strong id="open-count"></strong></p>
 </div>
 <form id="filters" class="filters" role="search" aria-label="공고 검색">
 <div class="search-field"><label class="sr-only" for="search">공고 검색</label><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" placeholder="사업명, 기관명, 신청 자격으로 검색" autocomplete="off"></div>

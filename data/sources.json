@@ -31,23 +31,57 @@
   },
   "mohw": {
     "name": "보건복지부",
-    "mode": "csv",
-    "url": "https://www.mohw.go.kr/board.es?mid=a10501010000&bid=0003"
+    "mode": "rss",
+    "url": "https://www.mohw.go.kr/board.es?mid=a10501010000&bid=0003",
+    "feed": {
+      "url": "https://www.mohw.go.kr/rss/board.es?mid=a10501010000&bid=0003&cg_code=C01",
+      "fields": [],
+      "trusted": true,
+      "id": "list_no",
+      "detail": true
+    }
   },
   "mogef": {
     "name": "성평등가족부",
-    "mode": "csv",
-    "url": "https://www.mogef.go.kr/nw/ntc/nw_ntc_s001.do?div1=16"
+    "mode": "rss",
+    "url": "https://www.mogef.go.kr/nw/ntc/nw_ntc_s001.do?div1=16",
+    "feed": {
+      "url": "https://www.mogef.go.kr/rss/rssnews.do?mid=news400&div=16",
+      "fields": [
+        "가족·여성"
+      ],
+      "trusted": true,
+      "id": "bbtSn",
+      "detail": true
+    }
   },
   "mcst": {
     "name": "문화체육관광부",
-    "mode": "csv",
-    "url": "https://www.mcst.go.kr/site/s_notice/notice/noticeList.jsp"
+    "mode": "rss",
+    "url": "https://www.mcst.go.kr/site/s_notice/notice/noticeList.jsp",
+    "feed": {
+      "url": "https://www.mcst.go.kr/common/rss/notice.jsp",
+      "fields": [
+        "문화예술"
+      ],
+      "id": "pSeq",
+      "detail": true
+    }
   },
   "ncrc": {
     "name": "국가아동권리보장원",
-    "mode": "csv",
-    "url": "https://www.ncrc.or.kr/ncrc/na/ntt/selectNttList.do?mi=1053&bbsId=1021"
+    "mode": "rss",
+    "url": "https://www.ncrc.or.kr/ncrc/na/ntt/selectNttList.do?mi=1053&bbsId=1021",
+    "feed": {
+      "url": "https://www.ncrc.or.kr/ncrc/na/ntt/selectRssFeed.do?mi=1053&bbsId=1021",
+      "fields": [
+        "아동"
+      ],
+      "trusted": true,
+      "id": "nttSn",
+      "detail": true,
+      "base": "https://www.ncrc.or.kr/"
+    }
   },
   "kordi": {
     "name": "한국노인인력개발원",
@@ -111,8 +145,14 @@
   },
   "beautifulfund": {
     "name": "아름다운재단",
-    "mode": "csv",
-    "url": "https://change.beautifulfund.org/apply/"
+    "mode": "rss",
+    "url": "https://change.beautifulfund.org/apply/",
+    "feed": {
+      "url": "https://change.beautifulfund.org/category/apply/feed/",
+      "fields": [
+        "사회복지"
+      ]
+    }
   },
   "kfpd": {
     "name": "한국장애인재단",
@@ -131,8 +171,15 @@
   },
   "babo": {
     "name": "바보의나눔",
-    "mode": "csv",
-    "url": "https://babo.or.kr/notice"
+    "mode": "rss",
+    "url": "https://babo.or.kr/notice",
+    "feed": {
+      "url": "https://babo.or.kr/rss",
+      "fields": [
+        "사회복지"
+      ],
+      "id": "idx"
+    }
   },
   "hamkke": {
     "name": "함께일하는재단",
@@ -156,8 +203,14 @@
   },
   "klf": {
     "name": "강원랜드사회공헌재단",
-    "mode": "csv",
-    "url": "https://klf.or.kr/story/notice/"
+    "mode": "rss",
+    "url": "https://klf.or.kr/story/notice/",
+    "feed": {
+      "url": "https://klf.or.kr/category/story/notice/feed/",
+      "fields": [
+        "사회복지"
+      ]
+    }
   },
   "posco": {
     "name": "포스코1%나눔재단",
@@ -166,8 +219,14 @@
   },
   "daumfoundation": {
     "name": "다음세대재단",
-    "mode": "csv",
-    "url": "https://www.daumfoundation.org/"
+    "mode": "rss",
+    "url": "https://www.daumfoundation.org/",
+    "feed": {
+      "url": "https://www.daumfoundation.org/feed/",
+      "fields": [
+        "디지털·IT"
+      ]
+    }
   },
   "jbct": {
     "name": "전북문화관광재단",
@@ -176,8 +235,15 @@
   },
   "seoul": {
     "name": "서울특별시",
-    "mode": "csv",
-    "url": "https://www.seoul.go.kr/news/news_notice.do"
+    "mode": "rss",
+    "url": "https://www.seoul.go.kr/news/news_notice.do",
+    "feed": {
+      "url": "https://seoulboard.seoul.go.kr/rss/RSSGenerator?bbsNo=277",
+      "fields": [],
+      "id": "nttNo",
+      "fragment_id": "nttNo",
+      "detail": true
+    }
   },
   "busan": {
     "name": "부산광역시",
