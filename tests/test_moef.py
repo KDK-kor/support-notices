@@ -40,6 +40,13 @@ class MoefTest(unittest.TestCase):
         # 시도명·예산·지원대상은 신청 자격 근거가 아니므로 저장하지 않는다.
         self.assertEqual((row["regions"], row["amount"], row["eligibility"]), ("", "", ""))
 
+    def test_cdata_values(self):
+        # 실제 응답은 값마다 <![CDATA[...]]>로 감싸여 온다.
+        wrapped = {key: f"<![CDATA[{value}]]>" for key, value in item().items()}
+        row, = moef.parse([wrapped], TODAY, "2026-12-15")
+        self.assertEqual((row["source_id"], row["title"], row["official_url"]),
+                         ("777", "2027년 노인맞춤돌봄서비스 수행기관 공모", LINK))
+
     def test_merges_rows_of_one_notice(self):
         rows = moef.parse([item(), item(CTPRVN_NM="서울특별시", PBLANC_NM="2027년 노인맞춤돌봄서비스 수행기관 공모")],
                           TODAY, "2026-12-15")
