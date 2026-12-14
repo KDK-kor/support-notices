@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { statusFor, deadline, matchesRegion, matchesState, feedAdsVisible, daysLeft, isUrgent, deadlineLabel } = require("../app/site.js");
+const { statusFor, deadline, matchesRegion, matchesState, feedAdsVisible, daysLeft, isUrgent, isNew, deadlineLabel } = require("../app/site.js");
 
 test("신청 가능은 마감일을 모르는 공고까지 포함하고 마감된 공고는 뺀다", () => {
   const now = Date.parse("2026-12-15T01:00:00Z");
@@ -50,4 +50,12 @@ test("마감일은 올해면 연도를 생략해 보여 준다", () => {
   assert.equal(deadlineLabel("2026-12-17T18:00", now), "12월 17일 18:00 마감");
   assert.equal(deadlineLabel("2027-01-05", now), "2027년 1월 5일 마감");
   assert.equal(deadlineLabel("", now), "마감일 원문 확인");
+});
+
+test("NEW는 사이트에 처음 올라온 지 3일 안의 공고다", () => {
+  const now = Date.parse("2026-12-15T09:00:00+09:00");
+  assert.equal(isNew({ added_on: "2026-12-13" }, now), true);
+  assert.equal(isNew({ added_on: "2026-12-12" }, now), false);
+  assert.equal(isNew({ checked_on: "2026-12-15" }, now), true);
+  assert.equal(isNew({}, now), false);
 });

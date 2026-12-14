@@ -162,6 +162,19 @@ class SnapshotTest(unittest.TestCase):
             self.assertEqual(stored["last_success"]["other"], "2026-12-14T08:17:00+09:00")
             self.assertEqual(stored["last_success"]["demo"], now.isoformat())
 
+    def test_first_listing_date_survives_later_collections(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "snapshot.json"
+            old = {**self.row("seen", checked="2026-12-12"), "added_on": "2026-12-10"}
+            legacy = self.row("legacy", checked="2026-12-13")  # 이 기능 전에 저장된 공고
+            path.write_text(json.dumps({"notices": [old, legacy], "last_success": {}}))
+            now = datetime(2026, 12, 15, 8, 17, tzinfo=KST)
+            save(path, {"demo": [self.row("seen"), self.row("legacy"), self.row("fresh")]}, now)
+            stored = {row["source_id"]: row for row in json.loads(path.read_text(encoding="utf-8"))["notices"]}
+            self.assertEqual(stored["seen"]["added_on"], "2026-12-10")
+            self.assertEqual(stored["legacy"]["added_on"], "2026-12-13")
+            self.assertEqual(stored["fresh"]["added_on"], "2026-12-15")
+
 
 if __name__ == "__main__":
     unittest.main()

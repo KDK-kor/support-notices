@@ -13,7 +13,7 @@ KST = timezone(timedelta(hours=9))
 FIELDS = (
     "source", "source_id", "title", "organization", "fields", "eligibility",
     "regions", "amount", "start", "end", "official_url", "apply_url",
-    "checked_on", "conditions", "ad_reviewed",
+    "checked_on", "conditions", "ad_reviewed", "added_on",
 )
 TOPICS = (
     "사회복지", "청소년", "장애인", "아동", "노인", "가족·여성",
@@ -91,6 +91,10 @@ def normalize(raw):
             raise ValueError("접수 마감이 시작보다 앞섭니다.")
     if date.fromisoformat(row["checked_on"]).isoformat() != row["checked_on"]:
         raise ValueError("마지막 확인일은 YYYY-MM-DD 형식입니다.")
+    # added_on: 이 사이트에 처음 올라온 날. 비어 있으면 마지막 확인일을 쓴다("NEW" 표시 기준).
+    if row["added_on"] and date.fromisoformat(row["added_on"]).isoformat() != row["added_on"]:
+        raise ValueError("처음 등록일은 YYYY-MM-DD 형식입니다.")
+    row["added_on"] = row["added_on"] or row["checked_on"]
     if row["ad_reviewed"] not in ("", "yes"):
         raise ValueError("ad_reviewed는 비워 두거나 yes를 입력하세요.")
     return row
@@ -159,6 +163,7 @@ def merge_rows(rows, manual=()):
         if field_start_after_end(merged):
             merged["start"] = better["start"] if not field_start_after_end(better) else ""
         merged["fields"] = "|".join(dict.fromkeys(better["fields"].split("|") + other["fields"].split("|")))
+        merged["added_on"] = min(filter(None, (kept.get("added_on"), row.get("added_on"))), default="")
         result[canonical] = merged
     return list(result.values())
 

@@ -118,9 +118,17 @@ def save(path, results, now):
     """성공한 출처의 공고만 덮어쓰고 성공 시각을 남긴다. 실패한 출처의 기존 공고는 그대로 둔다."""
     previous = read_json(path)
     notices = {notice_key(row): row for row in previous["notices"]}
-    for rows in results.values():
-        notices.update({notice_key(row): row for row in rows})
     today = now.astimezone(KST).date()
+    for rows in results.values():
+        for row in rows:
+            key = notice_key(row)
+            # 처음 올라온 날은 한 번 정하면 바꾸지 않는다. 새 공고는 오늘, 예전 공고는 기존 값.
+            previous_row = notices.get(key)
+            if previous_row:
+                first = previous_row.get("added_on") or previous_row["checked_on"]
+            else:
+                first = today.isoformat()
+            notices[key] = {**row, "added_on": first}
     stamp = now.astimezone(KST).isoformat()
     snapshot = {
         "notices": [row for row in notices.values() if not stale(row, today)],

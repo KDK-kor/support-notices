@@ -6,9 +6,10 @@ import json
 import os
 import re
 import shutil
-from datetime import datetime
+from datetime import date, datetime, timedelta, timezone
 from email.utils import format_datetime
 from pathlib import Path
+from urllib.parse import urlencode
 
 from catalog import KST, REGIONS, ROOT, TOPICS, merge_rows, normalize, notice_key, read_csv, read_json
 
@@ -18,6 +19,20 @@ UNKNOWN = "원문 확인"
 SITE_NAME = "지원사업 모음"
 SITE_DESCRIPTION = "사회복지·아동·청소년·노인·장애인·다문화·문화예술·디지털 등 복지 분야 기관 지원사업·공모사업 공고"
 FEED_LIMIT = 50
+NEW_DAYS = 3           # 처음 올라온 뒤 이 기간 동안 "NEW"로 표시
+WEEK_DAYS = 7
+FIELD_SLUGS = {
+    "사회복지": "welfare", "청소년": "youth", "장애인": "disability", "아동": "children",
+    "노인": "elderly", "가족·여성": "family-women", "다문화": "multicultural",
+    "문화예술": "arts", "디지털·IT": "digital", "지역공동체": "community",
+}
+# 군산은 전북 페이지에 함께 보여 준다.
+REGION_SLUGS = {
+    "전국": "nationwide", "서울": "seoul", "부산": "busan", "대구": "daegu", "인천": "incheon",
+    "광주": "gwangju", "대전": "daejeon", "울산": "ulsan", "세종": "sejong", "경기": "gyeonggi",
+    "강원": "gangwon", "충북": "chungbuk", "충남": "chungnam", "전북": "jeonbuk", "전남": "jeonnam",
+    "경북": "gyeongbuk", "경남": "gyeongnam", "제주": "jeju",
+}
 VERIFICATIONS = (("GOOGLE_SITE_VERIFICATION", "google-site-verification"),
                  ("NAVER_SITE_VERIFICATION", "naver-site-verification"))
 
@@ -96,8 +111,9 @@ def rss_xml(url, rows, now):
         + "".join(items) + "</channel></rss>\n")
 
 
-def sitemap_xml(url, rows, today):
-    entries = [(f"{url}/", today)] + [
+def sitemap_xml(url, rows, today, pages=()):
+    """홈, 모아보기 페이지(pages: 사이트 안 경로), 공고 상세 주소."""
+    entries = [(f"{url}/", today)] + [(f"{url}/{path}", today) for path in pages] + [
         (f'{url}/notices/{row["id"]}/', row["checked_on"]) for row in rows]
     body = "".join(f"<url><loc>{esc(loc)}</loc><lastmod>{day}</lastmod></url>" for loc, day in entries)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -119,8 +135,10 @@ def asset_version():
     return digest.hexdigest()[:10]
 
 
-def page(title, description, body, base="./", verification="", page_id="", head=""):
+def page(title, description, body, base="./", verification="", page_id="", head="", report=""):
     version = asset_version()
+    report_link = (f'<a class="footer-link" href="{esc(report)}" target="_blank" rel="noopener noreferrer">'
+                   '놓친 공고 제보하기</a>' if report else "")
     verify = (f'<meta name="google-adsense-account" content="{verification}">'
               if verification else "")
     return f"""<!doctype html>
@@ -136,15 +154,260 @@ def page(title, description, body, base="./", verification="", page_id="", head=
 <link rel="stylesheet" href="{base}site.css?v={version}">
 <script defer src="{base}site.js?v={version}"></script>
 </head>
-<body data-page="{page_id}">
+<body data-page="{page_id}" data-base="{base}">
 <a class="skip" href="#main">본문으로 이동</a>
 <header class="site-header"><div class="frame header-inner">
 <a class="brand" href="{base}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> 지원사업 모음</a>
+<nav class="site-nav" aria-label="주 메뉴"><a href="{base}weekly/">이번 주 마감</a><a href="{base}?saved=1">찜한 공고</a></nav>
 </div></header>
 {body}
-<footer class="site-footer"><div class="frame"><strong>지원사업 모음</strong><p>신청과 문의는 각 주최 기관의 공식 공고를 확인해 주세요.</p></div></footer>
+<footer class="site-footer"><div class="frame"><strong>지원사업 모음</strong><p>신청과 문의는 각 주최 기관의 공식 공고를 확인해 주세요.</p>{report_link}</div></footer>
 </body>
 </html>
+"""
+
+
+def kst_time(value, end=False):
+    """'2026-12-28' 또는 '2026-12-28T18:00'을 한국 시각으로. 마감일만 있으면 그날 23:59:59."""
+    if "T" in value:
+        return datetime.fromisoformat(value).replace(tzinfo=KST)
+    day = datetime.fromisoformat(value).replace(tzinfo=KST)
+    return day.replace(hour=23, minute=59, second=59) if end else day
+
+
+def status_for(row, now):
+    """site.js의 statusFor와 같은 규칙."""
+    if not row["end"]:
+        return "unknown"
+    if now > kst_time(row["end"], end=True):
+        return "closed"
+    if not row["start"]:
+        return "unknown"
+    return "soon" if now < kst_time(row["start"]) else "open"
+
+
+def is_active(row, now):
+    return status_for(row, now) != "closed"
+
+
+def days_left(row, now):
+    return (date.fromisoformat(row["end"][:10]) - now.astimezone(KST).date()).days
+
+
+def is_new(row, now):
+    added = row.get("added_on") or row["checked_on"]
+    return (now.astimezone(KST).date() - date.fromisoformat(added)).days < NEW_DAYS
+
+
+STATES = {"open": "접수 중", "soon": "접수 예정", "closed": "마감", "unknown": "마감일 확인"}
+
+
+def deadline_label(end, now):
+    if not end:
+        return "마감일 원문 확인"
+    day = date.fromisoformat(end[:10])
+    year = "" if day.year == now.astimezone(KST).year else f"{day.year}년 "
+    clock = " " + end[11:] if "T" in end else ""
+    return f"{year}{day.month}월 {day.day}일{clock} 마감"
+
+
+def badge_html(row, status, now):
+    if status != "open":
+        return f'<span class="badge {status}">{STATES[status]}</span>'
+    days = days_left(row, now)
+    text = "오늘 마감" if days == 0 else f"D-{days}"
+    return f'<span class="badge open{" urgent" if days <= 3 else ""}">{text}</span>'
+
+
+def card_html(row, now, base):
+    """site.js의 card()와 같은 모양. 검색엔진이 자바스크립트 없이도 공고를 읽게 HTML로 미리 넣는다."""
+    status = status_for(row, now)
+    new = '<span class="new-tag">NEW</span>' if is_new(row, now) else ""
+    regions = " · ".join(filter(None, row["regions"].split("|")))
+    meta = " · ".join(filter(None, (row["organization"], regions)))
+    amount = f'<span class="card-amount">{esc(row["amount"])}</span>' if row["amount"] else ""
+    return (f'<article class="notice-card {status}"><div class="card-top">{new}'
+            f'<span class="card-field">{esc(" · ".join(row["fields"].split("|")))}</span>'
+            f'{badge_html(row, status, now)}</div>'
+            f'<h3><a class="card-link" href="{base}notices/{row["id"]}/">{esc(row["title"])}</a></h3>'
+            f'<p class="card-meta">{esc(meta)}</p>'
+            f'<p class="card-foot"><span class="card-deadline">{deadline_label(row["end"], now)}</span>{amount}</p>'
+            '</article>')
+
+
+def by_deadline(rows):
+    return sorted(rows, key=lambda row: (row["end"] == "", row["end"], row["title"]))
+
+
+def static_cards(rows, now, base):
+    return '<div class="result-chunk">' + "".join(card_html(row, now, base) for row in rows) + "</div>"
+
+
+def in_region(row, region):
+    regions = row["regions"].split("|")
+    return region in regions or (region == "전북" and "군산" in regions)
+
+
+def landing_groups(rows, now):
+    """신청 가능한 공고가 1건 이상인 분야·지역만 페이지를 만든다(빈 페이지는 검색에도 광고 심사에도 해롭다)."""
+    active = [row for row in rows if is_active(row, now)]
+    fields = {name: [row for row in active if name in row["fields"].split("|")] for name in FIELD_SLUGS}
+    regions = {name: [row for row in active if in_region(row, name)] for name in REGION_SLUGS}
+    return ({name: found for name, found in fields.items() if found},
+            {name: found for name, found in regions.items() if found})
+
+
+def browse_html(fields, regions, base, current=""):
+    def chips(kind, names, slugs):
+        return "".join(
+            f'<a class="browse-chip{" current" if name == current else ""}" href="{base}{kind}/{slugs[name]}/"'
+            f'{" aria-current=\'page\'" if name == current else ""}>{esc(name)}<small>{len(names[name])}</small></a>'
+            for name in slugs if name in names)
+    parts = []
+    if fields:
+        parts.append(f'<h2>분야별 모아보기</h2><div class="browse-chips">{chips("field", fields, FIELD_SLUGS)}</div>')
+    if regions:
+        parts.append(f'<h2>지역별 모아보기</h2><div class="browse-chips">{chips("region", regions, REGION_SLUGS)}</div>')
+    return f'<nav class="browse" aria-label="분야별·지역별 모아보기">{"".join(parts)}</nav>' if parts else ""
+
+
+def landing(kind, name, rows, now, ads, browse):
+    if kind == "field":
+        heading = f"{name} 분야 지원사업·공모사업"
+        lead = (f"{name} 분야에서 복지기관·비영리단체가 신청할 수 있는 지원사업·공모사업과 "
+                "수행기관 모집 공고를 마감 임박순으로 모았어요.")
+    elif name == "전국":
+        heading = "전국 대상 지원사업·공모사업"
+        lead = "지역 제한 없이 전국의 복지기관·비영리단체가 신청할 수 있는 공고를 마감 임박순으로 모았어요."
+    else:
+        heading = f"{name} 지원사업·공모사업"
+        lead = (f"{name}의 복지기관·비영리단체가 신청할 수 있는 지원사업·공모사업을 마감 임박순으로 모았어요. "
+                f'전국 대상 공고는 <a href="../nationwide/">전국 모아보기</a>에서 볼 수 있어요.')
+    ordered = by_deadline(rows)
+    return heading, lead, f"""
+<main id="main" class="frame content">
+<p class="crumbs"><a href="../../">전체 공고</a> › {"분야" if kind == "field" else "지역"}</p>
+<div class="page-head">
+<h1>{esc(heading)}</h1>
+<p>{lead} 지금 신청할 수 있는 공고 <strong id="open-count">{len(ordered)}건</strong></p>
+</div>
+<section class="results" aria-labelledby="results-title">
+<h2 id="results-title" class="result-count">공고 <span id="result-count">{len(ordered)}건</span></h2>
+<div id="results">{static_cards(ordered, now, "../../")}</div>
+</section>
+{browse}
+</main>
+{json_script("notices", ordered)}
+{json_script("ads", ads)}
+"""
+
+
+def calendar_links(row):
+    """마감일을 구글 캘린더에 넣는 주소. 마감 시각이 있으면 그 전 1시간, 없으면 하루 종일 일정."""
+    title = f'[마감] {row["title"]}'
+    details = f'{row["organization"]}\n공식 공고: {row["official_url"]}'
+    if "T" in row["end"]:
+        end = kst_time(row["end"])
+        dates = f"{(end - timedelta(hours=1)):%Y%m%dT%H%M%S}/{end:%Y%m%dT%H%M%S}"
+    else:
+        day = date.fromisoformat(row["end"])
+        dates = f"{day:%Y%m%d}/{day + timedelta(days=1):%Y%m%d}"
+    return "https://calendar.google.com/calendar/render?" + urlencode({
+        "action": "TEMPLATE", "text": title, "dates": dates, "details": details,
+        "ctz": "Asia/Seoul"})
+
+
+def ics_escape(value):
+    return value.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+
+
+def ics_fold(line):
+    """iCalendar는 한 줄을 75바이트 이하로 접는다. 한글이 잘리지 않게 글자 단위로 자른다."""
+    out, current = [], ""
+    for char in line:
+        if len((current + char).encode("utf-8")) > (75 if not out else 74):
+            out.append(current)
+            current = ""
+        current += char
+    out.append(current)
+    return "\r\n ".join(out)
+
+
+def ics(row, now):
+    """마감 하루 전 알림이 들어간 캘린더 파일(.ics). 아이폰·아웃룩 등 대부분의 달력에서 열린다."""
+    if "T" in row["end"]:
+        end = kst_time(row["end"]).astimezone(timezone.utc)
+        start = end - timedelta(hours=1)
+        when = [f"DTSTART:{start:%Y%m%dT%H%M%SZ}", f"DTEND:{end:%Y%m%dT%H%M%SZ}"]
+    else:
+        day = date.fromisoformat(row["end"])
+        when = [f"DTSTART;VALUE=DATE:{day:%Y%m%d}", f"DTEND;VALUE=DATE:{day + timedelta(days=1):%Y%m%d}"]
+    lines = [
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//support-notices//KO", "CALSCALE:GREGORIAN",
+        "BEGIN:VEVENT", f'UID:{row["id"]}@support-notices',
+        f"DTSTAMP:{now.astimezone(timezone.utc):%Y%m%dT%H%M%SZ}", *when,
+        "SUMMARY:" + ics_escape(f'[마감] {row["title"]}'),
+        "DESCRIPTION:" + ics_escape(f'{row["organization"]}\n공식 공고: {row["official_url"]}'),
+        "URL:" + row["official_url"],
+        "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:-P1D", "DESCRIPTION:" + ics_escape("내일 접수 마감"), "END:VALARM",
+        "END:VEVENT", "END:VCALENDAR",
+    ]
+    return "\r\n".join(ics_fold(line) for line in lines) + "\r\n"
+
+
+def weekly_text(rows, now, url):
+    """카카오톡 채널·블로그에 그대로 붙여 넣을 주간 소식 글."""
+    today = now.astimezone(KST).date()
+    until = today + timedelta(days=WEEK_DAYS - 1)
+    link = (lambda row: f'{url}/notices/{row["id"]}/') if url else (lambda row: f'notices/{row["id"]}/')
+    closing, fresh = weekly_groups(rows, now)
+    lines = [f"[지원사업 모음] 이번 주 마감·새 공고 ({today.month}월 {today.day}일~{until.month}월 {until.day}일)", ""]
+    for title, group in (("■ 이번 주 마감", closing), ("■ 새로 올라온 공고", fresh)):
+        if not group:
+            continue
+        lines.append(title)
+        for row in group:
+            lines.append(f'· {row["title"]} ({row["organization"]}) — {deadline_label(row["end"], now)}')
+            lines.append(f"  {link(row)}")
+        lines.append("")
+    lines.append(f"전체 공고 보기: {url + '/' if url else '사이트 홈'}")
+    return "\n".join(lines)
+
+
+def weekly_groups(rows, now):
+    active = [row for row in rows if is_active(row, now)]
+    closing = by_deadline([row for row in active if row["end"] and days_left(row, now) < WEEK_DAYS])
+    fresh = sorted([row for row in active if (now.astimezone(KST).date()
+                    - date.fromisoformat(row.get("added_on") or row["checked_on"])).days < WEEK_DAYS
+                    and row not in closing], key=lambda row: row.get("added_on") or "", reverse=True)
+    return closing, fresh
+
+
+def weekly(rows, now, url, ads):
+    closing, fresh = weekly_groups(rows, now)
+    today = now.astimezone(KST).date()
+    until = today + timedelta(days=WEEK_DAYS - 1)
+
+    def section(title, group, empty):
+        body = static_cards(group, now, "../") if group else f'<p class="empty-note">{empty}</p>'
+        return f'<section class="weekly-section"><h2>{title} <span>{len(group)}건</span></h2>{body}</section>'
+
+    return f"""
+<main id="main" class="frame content">
+<div class="page-head">
+<h1>이번 주 마감·새 공고</h1>
+<p>{today.month}월 {today.day}일부터 {until.month}월 {until.day}일까지 접수가 끝나는 공고와 최근 7일 동안 새로 올라온 공고예요. 매일 아침 새로 정리돼요.</p>
+</div>
+{section("이번 주 마감", closing, "이번 주에 마감하는 공고가 없어요.")}
+{section("새로 올라온 공고", fresh, "최근 7일 동안 새로 올라온 공고가 없어요.")}
+<section class="share-text">
+<h2>소식 글 복사</h2>
+<p>카카오톡 채널, 단체 대화방, 블로그에 그대로 붙여 넣을 수 있어요.</p>
+<textarea id="weekly-text" readonly rows="10">{esc(weekly_text(rows, now, url))}</textarea>
+<button type="button" class="button secondary" data-copy="weekly-text">글 복사하기</button>
+</section>
+</main>
+{json_script("ads", ads)}
 """
 
 
@@ -159,7 +422,14 @@ def options(values, label):
     )
 
 
-def home(rows, ads, demo):
+def report_box(report):
+    if not report:
+        return ""
+    return ('<aside class="report-box"><p><strong>놓친 공고가 있나요?</strong> 알려 주시면 확인해서 올릴게요.</p>'
+            f'<a class="button secondary" href="{esc(report)}" target="_blank" rel="noopener noreferrer">공고 제보하기</a></aside>')
+
+
+def home(rows, ads, demo, now, browse, report):
     status_options = (
         '<option value="active" selected>신청 가능</option>'
         '<option value="open">접수 중</option><option value="soon">접수 예정</option>'
@@ -183,6 +453,7 @@ def home(rows, ads, demo):
 <label class="sr-only" for="region">신청 가능 지역</label><select id="region" class="pill-select">{options(REGIONS, "전체 지역")}</select>
 <label class="sr-only" for="status">접수 상태</label><select id="status" class="pill-select">{status_options}</select>
 <button type="button" id="urgent" class="toggle" aria-pressed="false">마감 임박</button>
+<button type="button" id="saved-only" class="toggle" aria-pressed="false">찜한 공고 <span id="saved-count"></span></button>
 <button class="toggle reset" type="reset">초기화</button>
 <label class="sr-only" for="sort">정렬</label><select id="sort" class="pill-select sort"><option value="deadline">마감 임박순</option><option value="recent">최근 등록순</option></select>
 </div>
@@ -190,9 +461,11 @@ def home(rows, ads, demo):
 </form>
 <section class="results" aria-labelledby="results-title">
 <h2 id="results-title" class="result-count">공고 <span id="result-count" aria-live="polite"></span></h2>
-<div id="results"></div>
+<div id="results">{static_cards(by_deadline([row for row in rows if is_active(row, now)]), now, "")}</div>
 <noscript>공고를 검색하려면 브라우저에서 JavaScript를 켜 주세요.</noscript>
 </section>
+{report_box(report)}
+{browse}
 </main>
 {json_script("notices", rows)}
 {json_script("ads", ads)}
@@ -209,6 +482,10 @@ def detail(row, ads, source):
     date_display = lambda value: value.replace("T", " ") if value else UNKNOWN
     chips = "".join(f'<span class="chip">{esc(item)}</span>' for item in row["fields"].split("|"))
     demo = '<p class="demo-banner">개발용 가상 공고</p>' if row["source"] == "demo" else ""
+    calendar = ""
+    if row["end"]:
+        calendar = (f'<a class="tool" href="{esc(calendar_links(row))}" target="_blank" rel="noopener noreferrer">'
+                    '구글 캘린더에 마감일 추가</a><a class="tool" href="deadline.ics" download>캘린더 파일(.ics)</a>')
     return f"""
 <main id="main" class="frame detail">
 <a class="back" href="../../">공고 목록</a>
@@ -231,6 +508,13 @@ def detail(row, ads, source):
 <a class="button primary" href="{esc(row["official_url"])}" target="_blank" rel="noopener noreferrer">공식 공고 보기</a>
 {apply}
 </div>
+<div class="tool-row" aria-label="공고 저장과 공유">
+<button type="button" class="tool save-toggle" data-save="{row["id"]}" aria-pressed="false" hidden>♡ 찜하기</button>
+<button type="button" class="tool" data-share hidden>공유하기</button>
+<button type="button" class="tool" data-copy-link hidden>링크 복사</button>
+{calendar}
+</div>
+<p class="tool-status" id="tool-status" role="status" aria-live="polite"></p>
 <p class="provenance">출처 {esc(source["name"])} · 마지막 확인 {esc(row["checked_on"])}</p>
 </article>
 <div id="ad-placement" hidden class="detail-ad"></div>
@@ -281,11 +565,33 @@ def build(demo=False):
         shutil.copyfile(APP / filename, staging / filename)
     home_head = noindex if demo else "\n".join(
         filter(None, [verification_meta(os.environ), seo_head(url, "", SITE_NAME, SITE_DESCRIPTION)]))
+    settings = read_json(DATA / "site.json")
+    report = settings.get("report_url", "")
+    if report and not re.fullmatch(r"https://[^\s\"'<>]+", report):
+        raise ValueError("data/site.json의 report_url은 https 주소여야 합니다.")
+    fields, regions = landing_groups(rows, now)
+    pages = ["weekly/"]
     write(staging / "index.html", page(
         SITE_NAME, SITE_DESCRIPTION,
-        home(rows, ads, demo),
-        verification=verify, page_id="home", head=home_head,
+        home(rows, ads, demo, now, browse_html(fields, regions, ""), report),
+        verification=verify, page_id="home", head=home_head, report=report,
     ))
+    for kind, groups, slugs in (("field", fields, FIELD_SLUGS), ("region", regions, REGION_SLUGS)):
+        for name, found in groups.items():
+            path = f"{kind}/{slugs[name]}/"
+            pages.append(path)
+            heading, lead, body = landing(kind, name, found, now, ads,
+                                          browse_html(fields, regions, "../../", current=name))
+            title = f"{heading} | {SITE_NAME}"
+            description = re.sub(r"<[^>]+>", "", lead)
+            head = noindex if demo else seo_head(url, path, title, description)
+            write(staging / path / "index.html", page(
+                title, description, body, base="../../", page_id="list", head=head, report=report))
+    weekly_title = f"이번 주 마감·새 공고 | {SITE_NAME}"
+    weekly_description = "이번 주에 접수가 끝나는 복지 분야 지원사업·공모사업과 최근 7일 동안 새로 올라온 공고"
+    write(staging / "weekly" / "index.html", page(
+        weekly_title, weekly_description, weekly(rows, now, url, ads), base="../", page_id="weekly",
+        head=noindex if demo else seo_head(url, "weekly/", weekly_title, weekly_description), report=report))
     for row in rows:
         reviewed = (row["ad_reviewed"] == "yes"
                     and all(row[key] for key in ("eligibility", "regions", "amount", "end", "conditions")))
@@ -295,8 +601,10 @@ def build(demo=False):
         write(staging / "notices" / row["id"] / "index.html", page(
             title, description,
             detail(row, ads and {**ads, "units": reviewed}, sources[row["source"]]),
-            base="../../", page_id="detail", head=head,
+            base="../../", page_id="detail", head=head, report=report,
         ))
+        if row["end"]:
+            (staging / "notices" / row["id"] / "deadline.ics").write_bytes(ics(row, now).encode("utf-8"))
     base_path = os.getenv("SITE_BASE_PATH", "")
     error_base = base_path.rstrip("/") + "/" if re.fullmatch(r"/[a-zA-Z0-9_./-]*", base_path) else "/"
     write(staging / "404.html", page("페이지를 찾을 수 없음 | 지원사업 모음", "존재하지 않는 공고 페이지",
@@ -306,13 +614,13 @@ def build(demo=False):
     if not demo:
         write(staging / "robots.txt", robots_txt(url))
     if url:
-        write(staging / "sitemap.xml", sitemap_xml(url, rows, now.date().isoformat()))
+        write(staging / "sitemap.xml", sitemap_xml(url, rows, now.date().isoformat(), pages))
         write(staging / "rss.xml", rss_xml(url, rows, now))
     if not demo and valid_publisher and os.getenv("ADSENSE_ADS_TXT") == "true":
         write(staging / "ads.txt", f"google.com, {publisher[3:]}, DIRECT, f08c47fec0942fa0\n")
     shutil.rmtree(dest, ignore_errors=True)
     staging.rename(dest)
-    print(f"{dest.name}/ 생성 완료 · 공고 {len(rows)}건")
+    print(f"{dest.name}/ 생성 완료 · 공고 {len(rows)}건 · 모아보기 {len(pages)}쪽")
     if not demo and not url:
         print("SITE_URL이 없어 sitemap.xml·rss.xml과 정식 주소 태그는 만들지 않았습니다.")
 

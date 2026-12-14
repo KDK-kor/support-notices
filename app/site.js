@@ -19,6 +19,7 @@ function statusFor(row, now = Date.now()) {
 
 const byId = id => document.getElementById(id);
 const read = id => JSON.parse(byId(id).textContent);
+const siteBase = () => document.body.dataset.base || "";
 
 function tag(name, text = "", className = "") {
   const node = document.createElement(name);
@@ -108,16 +109,23 @@ function startAds() {
 }
 
 const URGENT_DAYS = 7;
+const NEW_DAYS = 3;
+const koreanDay = now => Date.parse(new Date(now + 9 * 3600000).toISOString().slice(0, 10));
 
 // 한국 날짜 기준으로 마감까지 남은 날 수.
 function daysLeft(row, now = Date.now()) {
   if (!row.end) return Infinity;
-  return Math.round((Date.parse(row.end.slice(0, 10)) -
-    Date.parse(new Date(now + 9 * 3600000).toISOString().slice(0, 10))) / 86400000);
+  return Math.round((Date.parse(row.end.slice(0, 10)) - koreanDay(now)) / 86400000);
 }
 
 function isUrgent(row, now = Date.now()) {
   return statusFor(row, now) === "open" && daysLeft(row, now) <= URGENT_DAYS;
+}
+
+// 이 사이트에 처음 올라온 지 3일이 안 된 공고.
+function isNew(row, now = Date.now()) {
+  const added = row.added_on || row.checked_on;
+  return Boolean(added) && (koreanDay(now) - Date.parse(added)) / 86400000 < NEW_DAYS;
 }
 
 function deadlineLabel(end, now = Date.now()) {
@@ -128,21 +136,62 @@ function deadlineLabel(end, now = Date.now()) {
   return (year === thisYear ? "" : year + "년 ") + month + "월 " + day + "일" + (time ? " " + time : "") + " 마감";
 }
 
+// 찜한 공고: 로그인 없이 이 기기의 브라우저에만 저장한다.
+const SAVED_KEY = "support-notices:saved";
+
+function savedIds() {
+  try {
+    const value = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
+    return new Set(Array.isArray(value) ? value.filter(item => typeof item === "string") : []);
+  } catch (error) {
+    return new Set();
+  }
+}
+
+function toggleSaved(id) {
+  const saved = savedIds();
+  if (saved.has(id)) saved.delete(id);
+  else saved.add(id);
+  try {
+    localStorage.setItem(SAVED_KEY, JSON.stringify([...saved]));
+  } catch (error) {
+    // 저장소를 쓸 수 없는 브라우저(사생활 보호 모드 등)에서는 이번 화면에서만 반영된다.
+  }
+  return saved.has(id);
+}
+
+function saveButton(row, onChange) {
+  const button = tag("button", "", "save");
+  button.type = "button";
+  const paint = on => {
+    button.textContent = on ? "♥" : "♡";
+    button.setAttribute("aria-pressed", String(on));
+    button.setAttribute("aria-label", (on ? "찜 해제: " : "찜하기: ") + row.title);
+  };
+  paint(savedIds().has(row.id));
+  button.addEventListener("click", () => {
+    paint(toggleSaved(row.id));
+    if (onChange) onChange();
+  });
+  return button;
+}
+
 function badge(row, status, now) {
   if (status !== "open") return tag("span", states[status], "badge " + status);
   const days = daysLeft(row, now);
   return tag("span", days === 0 ? "오늘 마감" : "D-" + days, "badge open" + (days <= 3 ? " urgent" : ""));
 }
 
-function card(row, now) {
+function card(row, now, onSave) {
   const status = statusFor(row, now);
   const article = tag("article", "", "notice-card " + status);
   const top = tag("div", "", "card-top");
+  if (isNew(row, now)) top.append(tag("span", "NEW", "new-tag"));
   top.append(tag("span", row.fields.split("|").join(" · "), "card-field"));
   if (row.source === "demo") top.append(tag("span", "가상", "badge demo"));
-  top.append(badge(row, status, now));
+  top.append(badge(row, status, now), saveButton(row, onSave));
   const heading = tag("h3");
-  heading.append(link(row.title, "notices/" + row.id + "/", "card-link"));
+  heading.append(link(row.title, siteBase() + "notices/" + row.id + "/", "card-link"));
   const regions = row.regions.split("|").filter(Boolean).join(" · ");
   const meta = tag("p", [row.organization, regions].filter(Boolean).join(" · "), "card-meta");
   const foot = tag("p", "", "card-foot");
@@ -152,7 +201,7 @@ function card(row, now) {
   return article;
 }
 
-// "신청 가능"은 마감이 지나지 않은 공고 전부다. 마감일을 모르는 공고(원문 확인)도 포함한다.
+// "신청 가능"은 마감이 지나지 않은 공고 전부다. 마감일을 모르는 공고도 포함한다.
 function matchesState(row, state, now = Date.now()) {
   const status = statusFor(row, now);
   return !state || (state === "active" ? status !== "closed" : status === state);
@@ -163,20 +212,17 @@ function matchesRegion(row, region) {
   return !region || regions.includes(region) || (region === "전북" && regions.includes("군산"));
 }
 
-function home() {
-  const records = read("notices");
-  const search = byId("search");
-  const region = byId("region");
-  const state = byId("status");
-  const sort = byId("sort");
-  const urgent = byId("urgent");
-  const topics = Array.from(document.querySelectorAll("#topics [data-field]"));
-  const results = byId("results");
-  const form = byId("filters");
-  const ads = startAds();
-  let field = "";
+function byDeadline(a, b) {
+  const left = deadline(a.end);
+  const right = deadline(b.end);
+  return left === right ? a.title.localeCompare(b.title, "ko") : left - right;
+}
+
+// 공고 카드 목록. 6건마다 광고 자리를 두고, 미리 넣어 둔 HTML 카드는 지우고 다시 그린다.
+function feed(results, ads) {
+  results.replaceChildren();
   const chunks = [];
-  const feedAds = [];
+  const places = [];
   for (let index = 0; index <= AD_MAX; index++) {
     const chunk = tag("div", "", "result-chunk");
     chunks.push(chunk);
@@ -184,83 +230,187 @@ function home() {
     if (index < AD_MAX) {
       const place = tag("div", "", "feed-ad");
       place.hidden = true;
-      feedAds.push(place);
+      places.push(place);
       results.append(place);
     }
   }
+  return (rows, now, empty, onSave) => {
+    for (const chunk of chunks) chunk.replaceChildren();
+    if (rows.length) {
+      chunks.forEach((chunk, index) => {
+        const from = index * AD_EVERY;
+        const to = index === AD_MAX ? rows.length : from + AD_EVERY;
+        chunk.append(...rows.slice(from, to).map(row => card(row, now, onSave)));
+      });
+    } else if (empty) {
+      chunks[0].append(empty);
+    }
+    feedAdsVisible(rows.length).forEach((visible, index) => showAd(places[index], visible, ads));
+    limitVignette(results);
+  };
+}
+
+function emptyState(title, text, action, onClick) {
+  const empty = tag("div", "", "empty");
+  empty.append(tag("div", "", "empty-icon"), tag("h3", title), tag("p", text));
+  if (action) {
+    const button = tag("button", action, "button secondary");
+    button.type = "button";
+    button.addEventListener("click", onClick);
+    empty.append(button);
+  }
+  return empty;
+}
+
+function pressed(button) {
+  return button.getAttribute("aria-pressed") === "true";
+}
+
+function home() {
+  const records = read("notices");
+  const search = byId("search");
+  const region = byId("region");
+  const state = byId("status");
+  const sort = byId("sort");
+  const urgent = byId("urgent");
+  const savedOnly = byId("saved-only");
+  const topics = Array.from(document.querySelectorAll("#topics [data-field]"));
+  const form = byId("filters");
+  const draw = feed(byId("results"), startAds());
+  let field = "";
+  if (new URLSearchParams(location.search).get("saved") === "1") savedOnly.setAttribute("aria-pressed", "true");
 
   function setField(value) {
     field = value;
     for (const button of topics) button.setAttribute("aria-pressed", String(button.dataset.field === value));
   }
 
-  function clearAll() {
-    form.reset();
+  function clearToggles() {
     setField("");
     urgent.setAttribute("aria-pressed", "false");
+    savedOnly.setAttribute("aria-pressed", "false");
   }
 
   function render() {
     const now = Date.now();
+    const saved = savedIds();
     const terms = search.value.normalize("NFC").trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const onlyUrgent = urgent.getAttribute("aria-pressed") === "true";
     const matches = records.filter(row => {
       const searchable = [row.title, row.organization, row.fields, row.eligibility, row.regions]
         .join(" ").normalize("NFC").toLowerCase();
       return terms.every(term => searchable.includes(term)) &&
         (!field || row.fields.split("|").includes(field)) &&
         matchesRegion(row, region.value) && matchesState(row, state.value, now) &&
-        (!onlyUrgent || isUrgent(row, now));
+        (!pressed(urgent) || isUrgent(row, now)) && (!pressed(savedOnly) || saved.has(row.id));
     }).sort((a, b) => {
-      if (sort.value === "recent" && a.checked_on !== b.checked_on) return b.checked_on.localeCompare(a.checked_on);
-      const left = deadline(a.end);
-      const right = deadline(b.end);
-      return left === right ? a.title.localeCompare(b.title, "ko") : left - right;
+      const left = a.added_on || a.checked_on;
+      const right = b.added_on || b.checked_on;
+      if (sort.value === "recent" && left !== right) return right.localeCompare(left);
+      return byDeadline(a, b);
     });
     byId("open-count").textContent = records.filter(row => matchesState(row, "active", now)).length + "건";
     byId("result-count").textContent = matches.length + "건";
-    for (const chunk of chunks) chunk.replaceChildren();
-    if (matches.length) {
-      chunks.forEach((chunk, index) => {
-        const from = index * AD_EVERY;
-        const to = index === AD_MAX ? matches.length : from + AD_EVERY;
-        chunk.append(...matches.slice(from, to).map(row => card(row, now)));
-      });
-    } else {
-      const empty = tag("div", "", "empty");
-      empty.append(tag("div", "", "empty-icon"),
-        tag("h3", "조건에 맞는 공고가 없어요"),
-        tag("p", "검색어나 조건을 바꾸거나 전체 공고를 확인해 보세요."));
-      const all = tag("button", "전체 공고 보기", "button secondary");
-      all.type = "button";
-      all.addEventListener("click", () => {
-        clearAll();
+    byId("saved-count").textContent = saved.size ? String(saved.size) : "";
+    const empty = pressed(savedOnly) && !saved.size
+      ? emptyState("찜한 공고가 없어요", "공고 카드의 ♡를 누르면 이 기기에 저장돼요.", "전체 공고 보기", () => {
+        clearToggles();
+        render();
+      })
+      : emptyState("조건에 맞는 공고가 없어요", "검색어나 조건을 바꾸거나 전체 공고를 확인해 보세요.", "전체 공고 보기", () => {
+        form.reset();
+        clearToggles();
         state.value = "";
         render();
         byId("results-title").setAttribute("tabindex", "-1");
         byId("results-title").focus();
       });
-      empty.append(all);
-      chunks[0].append(empty);
-    }
-    feedAdsVisible(matches.length).forEach((visible, index) => showAd(feedAds[index], visible, ads));
-    limitVignette(results);
+    draw(matches, now, empty, () => { if (pressed(savedOnly)) render(); else byId("saved-count").textContent = savedIds().size || ""; });
   }
 
   for (const button of topics) button.addEventListener("click", () => { setField(button.dataset.field); render(); });
-  urgent.addEventListener("click", () => {
-    urgent.setAttribute("aria-pressed", String(urgent.getAttribute("aria-pressed") !== "true"));
-    render();
-  });
+  for (const button of [urgent, savedOnly]) {
+    button.addEventListener("click", () => {
+      button.setAttribute("aria-pressed", String(!pressed(button)));
+      render();
+    });
+  }
   form.addEventListener("submit", event => { event.preventDefault(); render(); });
   search.addEventListener("input", render);
   for (const select of [region, state, sort]) select.addEventListener("change", render);
   form.addEventListener("reset", () => setTimeout(() => {
-    setField("");
-    urgent.setAttribute("aria-pressed", "false");
+    clearToggles();
     render();
   }));
   observeClock(records, render);
+}
+
+// 분야·지역 모아보기: 빌드할 때 넣은 카드를 지금 시각 기준으로 다시 그린다(마감된 공고는 뺀다).
+function listPage() {
+  const records = read("notices");
+  const draw = feed(byId("results"), startAds());
+  observeClock(records, () => {
+    const now = Date.now();
+    const rows = records.filter(row => matchesState(row, "active", now)).sort(byDeadline);
+    byId("open-count").textContent = rows.length + "건";
+    byId("result-count").textContent = rows.length + "건";
+    draw(rows, now, emptyState("지금 신청할 수 있는 공고가 없어요", "다른 분야나 지역을 둘러보세요."));
+  });
+}
+
+function say(message) {
+  const status = byId("tool-status");
+  if (status) status.textContent = message;
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+function detailTools(notice) {
+  const save = document.querySelector("[data-save]");
+  if (save) {
+    const paint = on => {
+      save.textContent = on ? "♥ 찜한 공고" : "♡ 찜하기";
+      save.setAttribute("aria-pressed", String(on));
+    };
+    paint(savedIds().has(notice.id));
+    save.hidden = false;
+    save.addEventListener("click", () => {
+      const on = toggleSaved(notice.id);
+      paint(on);
+      say(on ? "이 기기에 찜해 두었어요. 위쪽 '찜한 공고'에서 다시 볼 수 있어요." : "찜을 해제했어요.");
+    });
+  }
+  const share = document.querySelector("[data-share]");
+  if (share && navigator.share) {
+    share.hidden = false;
+    share.addEventListener("click", () => {
+      navigator.share({ title: notice.title, url: location.href }).catch(() => {});
+    });
+  }
+  const copy = document.querySelector("[data-copy-link]");
+  if (copy && navigator.clipboard) {
+    copy.hidden = false;
+    copy.addEventListener("click", async () => {
+      say(await copyText(location.href) ? "링크를 복사했어요. 대화방에 붙여 넣어 공유하세요." : "복사하지 못했어요. 주소창의 주소를 복사해 주세요.");
+    });
+  }
+}
+
+function copyButtons() {
+  for (const button of document.querySelectorAll("[data-copy]")) {
+    button.addEventListener("click", async () => {
+      const source = byId(button.dataset.copy);
+      const done = await copyText(source.value);
+      if (!done) source.select();
+      button.textContent = done ? "복사했어요" : "글을 선택했어요. 복사해 주세요";
+    });
+  }
 }
 
 function observeClock(records, render) {
@@ -285,9 +435,16 @@ function observeClock(records, render) {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { statusFor, deadline, matchesRegion, matchesState, feedAdsVisible, daysLeft, isUrgent, deadlineLabel };
+  module.exports = {
+    statusFor, deadline, matchesRegion, matchesState, feedAdsVisible, daysLeft, isUrgent, isNew, deadlineLabel,
+  };
 } else if (document.body.dataset.page === "home") {
   home();
+} else if (document.body.dataset.page === "list") {
+  listPage();
+} else if (document.body.dataset.page === "weekly") {
+  copyButtons();
+  startAds();
 } else if (document.body.dataset.page === "detail") {
   const notice = read("notice");
   observeClock([notice], () => {
@@ -297,5 +454,6 @@ if (typeof module !== "undefined") {
     pill.className = "pill " + status;
     pill.hidden = false;
   });
+  detailTools(notice);
   showAd(byId("ad-placement"), true, startAds());
 }

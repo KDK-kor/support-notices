@@ -130,6 +130,53 @@ input::placeholder { color: #66727d; opacity: 1; }
 .detail-ad { margin-top: 3rem; }
 .demo-banner { background: var(--panel); color: var(--muted); border-radius: 10px; padding: .52rem .85rem; margin-bottom: .85rem; font-size: .875rem; font-weight: 700; }
 
+
+/* 상단 메뉴 */
+.site-nav { margin-left: auto; display: flex; gap: .3rem; }
+.site-nav a { padding: .45rem .75rem; border-radius: 999px; font-size: .9rem; font-weight: 700; color: var(--ink); }
+.site-nav a:hover { background: var(--panel); text-decoration: none; }
+
+/* NEW 표시와 찜 버튼. 찜 버튼은 카드 전체 링크 위에 올라와야 눌린다. */
+.new-tag { flex: none; padding: .05rem .4rem; border-radius: 6px; background: var(--urgent); color: white; font-size: .68rem; font-weight: 800; letter-spacing: .04em; }
+.save { position: relative; z-index: 1; flex: none; width: 2rem; height: 2rem; margin: -.35rem -.45rem -.35rem -.1rem; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 1.15rem; line-height: 1; cursor: pointer; }
+.save:hover { background: var(--panel); }
+.save[aria-pressed="true"] { color: var(--urgent); }
+#saved-count:not(:empty) { margin-left: .15rem; font-variant-numeric: tabular-nums; }
+
+/* 상세 페이지 도구: 찜·공유·링크 복사·달력 */
+.tool-row { display: flex; flex-wrap: wrap; gap: .5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.tool { display: inline-flex; align-items: center; min-height: 2.4rem; padding: .35rem .85rem; border: 1px solid #cdd6df; border-radius: 999px; background: white; color: var(--ink); font: inherit; font-size: .88rem; font-weight: 650; cursor: pointer; }
+.tool:hover { background: var(--panel); text-decoration: none; }
+.tool[aria-pressed="true"] { color: var(--urgent); border-color: #e7b5ab; }
+.tool-status { min-height: 1.3rem; margin-top: .5rem; font-size: .85rem; color: var(--muted); }
+
+/* 분야·지역별 모아보기 링크 */
+.browse { margin-top: 2.6rem; padding-top: 1.6rem; border-top: 1px solid var(--line); }
+.browse h2 { font-size: 1rem; margin: 1rem 0 .6rem; }
+.browse h2:first-child { margin-top: 0; }
+.browse-chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+.browse-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .38rem .8rem; border: 1px solid var(--line); border-radius: 999px; background: white; color: var(--ink); font-size: .9rem; font-weight: 650; }
+.browse-chip small { color: var(--muted); font-size: .78rem; font-variant-numeric: tabular-nums; }
+.browse-chip:hover { border-color: #c5d0da; text-decoration: none; }
+.browse-chip.current { background: var(--accent); border-color: var(--accent); color: white; }
+.browse-chip.current small { color: #d6e1ec; }
+.crumbs { font-size: .85rem; color: var(--muted); margin-bottom: .6rem; }
+
+/* 공고 제보 */
+.report-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.2rem; margin-top: 2.2rem; padding: 1.1rem 1.25rem; border-radius: var(--radius); background: var(--accent-soft); }
+.report-box p { color: var(--ink); }
+.footer-link { font-size: .875rem; font-weight: 700; }
+
+/* 이번 주 마감 */
+.weekly-section { margin-top: 1.8rem; }
+.weekly-section h2 { font-size: 1.1rem; margin-bottom: .8rem; }
+.weekly-section h2 span { color: var(--muted); font-size: .95rem; font-weight: 650; }
+.empty-note { padding: 1.4rem 1.1rem; border-radius: var(--radius); background: var(--panel); color: var(--muted); }
+.share-text { margin-top: 2.6rem; padding-top: 1.6rem; border-top: 1px solid var(--line); }
+.share-text h2 { font-size: 1.05rem; }
+.share-text p { margin: .3rem 0 .8rem; color: var(--muted); font-size: .9rem; }
+.share-text textarea { display: block; width: 100%; margin-bottom: .7rem; padding: .8rem .9rem; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); font: inherit; font-size: .86rem; line-height: 1.6; resize: vertical; }
+
 @media (max-width: 60rem) {
   .result-chunk { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -146,4 +193,6 @@ input::placeholder { color: #66727d; opacity: 1; }
   .detail-card { padding: 1.2rem 1.1rem 1rem; }
   .facts > div { grid-template-columns: 1fr; }
   .detail-action { display: grid; }
+  .site-nav a { padding: .4rem .55rem; font-size: .84rem; }
+  .brand { font-size: 1rem; }
 }

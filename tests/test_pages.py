@@ -1,0 +1,82 @@
+import sys
+import unittest
+from datetime import datetime
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+from build import (browse_html, calendar_links, ics, is_new, landing_groups, sitemap_xml,
+                   status_for, weekly_groups, weekly_text)
+from catalog import KST
+
+NOW = datetime(2026, 12, 15, 9, 0, tzinfo=KST)
+
+
+def notice(number, end="2026-12-31", start="2026-12-01", fields="노인", regions="서울",
+           checked="2026-12-10", added="2026-12-10", title="노인 돌봄 공모"):
+    return {"id": f"csv-{number:016x}", "title": title, "organization": "가상 재단, 복지;회", "end": end,
+            "start": start, "fields": fields, "regions": regions, "amount": "", "checked_on": checked,
+            "added_on": added, "official_url": "https://example.org/notice?id=1", "source": "csv"}
+
+
+class PagesTest(unittest.TestCase):
+    def test_status_matches_site_script(self):
+        self.assertEqual(status_for(notice(1), NOW), "open")
+        self.assertEqual(status_for(notice(1, start=""), NOW), "unknown")
+        self.assertEqual(status_for(notice(1, end="2026-12-14"), NOW), "closed")
+        self.assertEqual(status_for(notice(1, end="2026-12-15T08:00"), NOW), "closed")
+        self.assertEqual(status_for(notice(1, start="2026-12-20"), NOW), "soon")
+        self.assertEqual(status_for(notice(1, end=""), NOW), "unknown")
+
+    def test_new_lasts_three_days_from_first_listing(self):
+        self.assertTrue(is_new(notice(1, added="2026-12-13"), NOW))
+        self.assertFalse(is_new(notice(1, added="2026-12-12"), NOW))
+
+    def test_landing_pages_only_for_open_groups(self):
+        rows = [notice(1), notice(2, fields="아동", regions="군산"), notice(3, fields="장애인", end="2026-12-01")]
+        fields, regions = landing_groups(rows, NOW)
+        self.assertEqual(set(fields), {"노인", "아동"})
+        self.assertEqual(set(regions), {"서울", "전북"})  # 군산 공고는 전북 페이지에
+        chips = browse_html(fields, regions, "../../", current="노인")
+        self.assertIn('href="../../field/elderly/"', chips)
+        self.assertIn('aria-current=\'page\'', chips)
+        self.assertIn('href="../../region/jeonbuk/"', chips)
+
+    def test_sitemap_lists_collection_pages(self):
+        xml = sitemap_xml("https://example.org", [notice(1)], "2026-12-15", ["field/elderly/", "weekly/"])
+        self.assertIn("<loc>https://example.org/field/elderly/</loc>", xml)
+        self.assertIn("<loc>https://example.org/weekly/</loc>", xml)
+
+    def test_calendar_link_uses_korean_time(self):
+        query = parse_qs(urlparse(calendar_links(notice(1, end="2026-12-31T18:00"))).query)
+        self.assertEqual(query["dates"], ["20261231T170000/20261231T180000"])
+        self.assertEqual(query["ctz"], ["Asia/Seoul"])
+        day = parse_qs(urlparse(calendar_links(notice(1))).query)
+        self.assertEqual(day["dates"], ["20261231/20270101"])
+
+    def test_ics_is_valid_and_escaped(self):
+        text = ics(notice(1, end="2026-12-31T18:00", title="아주 긴 " * 20), NOW)
+        self.assertTrue(text.endswith("\r\n"))
+        self.assertIn("DTEND:20261231T090000Z", text)  # 18:00 KST
+        self.assertIn("TRIGGER:-P1D", text)
+        self.assertIn("가상 재단\\, 복지\;회\\n", text.replace("\r\n ", ""))
+        for line in text.split("\r\n"):
+            self.assertLessEqual(len(line.encode("utf-8")), 75)
+        whole = ics(notice(1), NOW)
+        self.assertIn("DTSTART;VALUE=DATE:20261231", whole)
+        self.assertIn("DTEND;VALUE=DATE:20270101", whole)
+
+    def test_weekly_groups(self):
+        rows = [notice(1, end="2026-12-18", title="이번 주"), notice(2, end="2026-12-22", added="2026-12-01", title="다음 주"),
+                notice(3, end="2027-01-30", added="2026-12-14", title="새 공고"), notice(4, end="2026-12-14")]
+        closing, fresh = weekly_groups(rows, NOW)
+        self.assertEqual([row["title"] for row in closing], ["이번 주"])
+        self.assertEqual([row["title"] for row in fresh], ["새 공고"])
+        text = weekly_text(rows, NOW, "https://example.org")
+        self.assertIn("■ 이번 주 마감", text)
+        self.assertIn("https://example.org/notices/csv-0000000000000003/", text)
+
+
+if __name__ == "__main__":
+    unittest.main()
