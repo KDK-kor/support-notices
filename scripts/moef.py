@@ -13,13 +13,15 @@ from urllib.parse import parse_qsl, unquote, urlencode, urljoin, urlsplit
 from urllib.request import Request, urlopen
 
 from catalog import normalize, official_url
-from rules import EXCLUDES, INSTITUTIONS, text_only, topics_in
+from rules import EXCLUDES, INSTITUTIONS, TOPIC_WORDS, text_only, topics_in
 
 ENDPOINT = "https://apis.data.go.kr/1051000/MoefOpenAPI2025/T_OPD_ASBS_PBNS_UNITY"
 PORTAL = "https://www.bojo.go.kr"
 HOSTS = {"www.bojo.go.kr", "bojo.go.kr"}
 ROWS = 1000          # 한 번에 받을 수 있는 최대 건수
-MAX_PAGES = 40       # 연도별 최대 페이지(하루 이용 한도 10,000회 안에서 넉넉히)
+MAX_PAGES = 10       # 검색어 하나당 최대 페이지
+# 전체 21만여 행 중 공고가 달린 행은 1할 남짓이다. 공고명 조건(부분 일치)으로 분야 단어마다 받는다.
+WORDS = tuple(dict.fromkeys(word for words in TOPIC_WORDS.values() for word in words))
 MAX_BYTES = 32 * 1024 * 1024
 FRESH_DAYS = 45      # 접수 마감을 모르는 공고는 공고 시작 후 이 기간만 둔다
 DAY = re.compile(r"(\d{4})[-./]?(\d{2})[-./]?(\d{2})(?:[T ]?(\d{2}):?(\d{2}))?")
@@ -150,9 +152,9 @@ def parse(rows, today, checked_on, why=None):
     return [normalize({**row, "fields": "|".join(row["fields"])}) for row in found.values()]
 
 
-def fetch_page(key, year, page):
+def fetch_page(key, year, page, word):
     params = urlencode({"serviceKey": key, "pageNo": page, "numOfRows": ROWS,
-                        "resultType": "json", "bsnsyear": year})
+                        "resultType": "json", "bsnsyear": year, "pblanc_nm": word})
     request = Request(ENDPOINT + "?" + params, headers={
         "User-Agent": "SupportNotices/1.0", "Accept": "application/json"})
     with urlopen(request, timeout=60) as response:
@@ -162,61 +164,28 @@ def fetch_page(key, year, page):
     return payload
 
 
-def probe(key, today, log):
-    """임시 점검: 공고수정일시 조건이 어떻게 걸리는지, 행이 어떤 순서인지 기록한다."""
-    def ask(**extra):
-        params = urlencode({"serviceKey": key, "pageNo": extra.pop("page", 1), "numOfRows": extra.pop("rows", 5),
-                            "resultType": "json", "bsnsyear": today.year, **extra})
-        with urlopen(Request(ENDPOINT + "?" + params, headers={"User-Agent": "SupportNotices/1.0"}), timeout=60) as r:
-            return items(r.read(MAX_BYTES))
-    since = (today - timedelta(days=30))
-    for label, extra in (("조건 없음", {}),
-                         ("수정일 YYYYMMDD", {"pblanc_updt_dt": since.strftime("%Y%m%d")}),
-                         ("수정일 YYYY-MM-DD", {"pblanc_updt_dt": since.isoformat()}),
-                         ("수정일 YYYYMM", {"pblanc_updt_dt": since.strftime("%Y%m")}),
-                         ("공고명 공모", {"pblanc_nm": "공모"}),
-                         ("소관 보건복지부", {"jrsd_nm": "보건복지부"})):
-        try:
-            rows, total = ask(**extra)
-            log(f"점검 · {label} · 전체 {total} · 예 " + str([
-                {k: raw(r, k)[:40] for k in ("PBLANC_NM", "PBLANC_UPDT_DT", "PBLANC_BEGIN_DE", "RCEPT_END_DE", "JRSD_NM")}
-                for r in rows[:2]]))
-        except (OSError, ValueError) as error:
-            log(f"점검 · {label} · 실패 {type(error).__name__} {error if isinstance(error, ApiError) else ''}")
-    rows, total = ask(rows=1000)
-    filled = Counter(k for r in rows for k in r if raw(r, k))
-    log(f"점검 · 1쪽 1000행 중 값이 있는 칸 {dict(filled)}")
-    log(f"점검 · 공고명 있는 행 {sum(1 for r in rows if raw(r, 'PBLANC_NM'))} · 공고 종류 "
-        f"{len({raw(r, 'PBLANC_NM') for r in rows})} · 수정일 범위 "
-        f"{min((raw(r, 'PBLANC_UPDT_DT') for r in rows), default='')}~{max((raw(r, 'PBLANC_UPDT_DT') for r in rows), default='')}")
-    last, _ = ask(page=max(1, total // 1000), rows=1000)
-    log(f"점검 · 마지막 쪽 수정일 범위 {min((raw(r, 'PBLANC_UPDT_DT') for r in last), default='')}"
-        f"~{max((raw(r, 'PBLANC_UPDT_DT') for r in last), default='')} · 공고시작 범위 "
-        f"{min((raw(r, 'PBLANC_BEGIN_DE') for r in last), default='')}~{max((raw(r, 'PBLANC_BEGIN_DE') for r in last), default='')}")
-
-
 def notice(message):
     """GitHub Actions에서는 로그인 없이 보이는 실행 요약에 남긴다."""
     print(("::notice title=국고보조사업 공모::" if os.getenv("GITHUB_ACTIONS") else "") + message)
 
 
 def collect(key, today, fetch=fetch_page, log=notice):
-    """올해와 내년 사업연도의 공모를 모두 받아 고른다. 12월에는 다음 해 공모가 먼저 나온다."""
+    """올해와 내년 사업연도에서 공고명에 분야 단어가 든 공모를 받아 고른다. 12월에는 다음 해 공모가 먼저 나온다."""
     key = unquote(key.strip())  # 인코딩된 키를 넣어도 한 번만 인코딩되게 한다.
-    if os.getenv("MOEF_PROBE"):
-        probe(key, today, log)
-        raise ApiError("점검만 실행")
-    rows = []
+    rows, calls = [], 0
     for year in (today.year, today.year + 1):
-        page, total, received = 1, 0, 0
-        while page <= MAX_PAGES:
-            found, total = items(fetch(key, year, page))
-            rows += found
-            received += len(found)
-            if not found or received >= total:
-                break
-            page += 1
-        log(f"국고보조사업 공모 · {year}년도 {received}/{total}행")
+        received = 0
+        for word in WORDS:
+            page = 1
+            while page <= MAX_PAGES:
+                found, total = items(fetch(key, year, page, word))
+                calls += 1
+                rows += found
+                received += len(found)
+                if not found or page * ROWS >= total:
+                    break
+                page += 1
+        log(f"국고보조사업 공모 · {year}년도 {received}행")
     if rows:
         # 공개 데이터의 형식만 남긴다(인증키는 들어 있지 않다).
         sample = urlsplit(str(rows[0].get("PBLANC_POPUP_URL") or ""))
@@ -227,5 +196,5 @@ def collect(key, today, fetch=fetch_page, log=notice):
             f"{[raw(row, 'PBLANC_END_DE') for row in rows[:3]]}")
     why = Counter()
     result = parse(rows, today, today.isoformat(), why)
-    log(f"국고보조사업 공모 · 행 {len(rows)} → 공고 {len(result)}건 · {dict(why.most_common())}")
+    log(f"국고보조사업 공모 · 요청 {calls}회 · 행 {len(rows)} → 공고 {len(result)}건 · {dict(why.most_common())}")
     return result

@@ -36,7 +36,6 @@ jobs:
         env:
           BIZINFO_API_KEY: ${{ secrets.BIZINFO_API_KEY }}
           DATA_GO_KR_API_KEY: ${{ secrets.DATA_GO_KR_API_KEY }}
-          MOEF_PROBE: '1'
         run: python3 scripts/collect.py
       - uses: actions/configure-pages@v5
         id: pages

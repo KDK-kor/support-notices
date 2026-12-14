@@ -77,14 +77,19 @@ class MoefTest(unittest.TestCase):
     def test_paging_and_errors(self):
         calls = []
 
-        def fetch(key, year, number):
-            calls.append((key, year, number))
-            return page([item()] if number == 1 else [item(PBLANC_POPUP_URL=LINK.replace("777", "778"))], total=2)
+        def fetch(key, year, number, word):
+            calls.append((key, year, number, word))
+            if word != "노인":
+                return page([])
+            # 전체 1,500행이면 두 쪽을 받는다.
+            return page([item()] if number == 1 else [item(PBLANC_POPUP_URL=LINK.replace("777", "778"))], total=1500)
 
         rows = moef.collect("a%2Bb", TODAY, fetch, log=lambda _: None)
         self.assertEqual(len(rows), 2)
-        self.assertEqual(calls[0], ("a+b", 2026, 1))
-        self.assertEqual([c[1:] for c in calls], [(2026, 1), (2026, 2), (2027, 1), (2027, 2)])
+        self.assertEqual(calls[0][0], "a+b")
+        self.assertEqual([c[1:3] for c in calls if c[3] == "노인"], [(2026, 1), (2026, 2), (2027, 1), (2027, 2)])
+        self.assertEqual(len(calls), 2 * len(moef.WORDS) + 2)
+
         single = json.dumps({"response": {"header": {"resultCode": "00"}, "body": {
             "items": {"item": item()}, "totalCount": 1}}}).encode()
         self.assertEqual(len(moef.items(single)[0]), 1)
