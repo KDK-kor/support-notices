@@ -3,6 +3,7 @@ import csv
 import hashlib
 import json
 import re
+import unicodedata
 from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
@@ -99,19 +100,72 @@ def notice_key(row):
     return row["source"], row["source_id"]
 
 
-def merge_rows(rows):
-    """같은 출처 ID 또는 동일한 공식 링크를 합치고 처음의 공유 주소를 보존한다."""
+# 제목 비교에서 빼는 말: 말머리, (수정)·(재공고) 같은 표시, "공고", "안내", "년도"의 "도".
+TITLE_NOISE = re.compile(r"\[[^\]]{0,10}\]|\((수정|정정|연장|변경|재공고|추가)\)|공고문?|안내|알림")
+FILL = ("eligibility", "regions", "amount", "start", "end", "apply_url", "conditions")
+
+
+def title_key(title):
+    """띄어쓰기·문장부호·말머리가 달라도 같은 공고면 같은 값이 나오게 줄인 제목."""
+    text = TITLE_NOISE.sub("", unicodedata.normalize("NFKC", title).lower()).replace("년도", "년")
+    return re.sub(r"[^0-9a-z가-힣]", "", text)
+
+
+def same_notice(left, right):
+    """제목이 같고, 기관이 같거나 마감일이 겹치면(한쪽이 모르면 겹친 것으로 본다) 같은 공고다."""
+    if title_key(left["title"]) != title_key(right["title"]):
+        return False
+    if left["organization"] == right["organization"]:
+        return True
+    return not left["end"] or not right["end"] or left["end"][:10] == right["end"][:10]
+
+
+def richness(row, manual):
+    """여럿 중 화면에 쓸 공고: 직접 확인한 CSV > 마감일 있는 것 > 정보가 많은 것."""
+    return (notice_key(row) in manual, bool(row["end"]), sum(bool(row[key]) for key in FILL))
+
+
+def merge_rows(rows, manual=()):
+    """같은 공고를 하나로 합친다. 처음 본 공고의 공유 주소(id)는 바뀌지 않는다.
+
+    - 같은 출처 ID나 같은 공식 링크: 뒤의 행(CSV 정정)이 앞의 행을 그대로 대신한다.
+    - 출처가 달라도 제목이 같은 공고(API·RSS·CSV에 함께 있는 공고): 더 믿을 만한 행을 쓰고
+      그 행에 없는 마감일·자격 같은 값은 다른 행에서 채운다.
+    manual은 사람이 확인해 CSV에 넣은 공고의 (출처, 출처 ID) 목록이다.
+    """
     result = {}
     aliases = {}
     urls = {}
     for row in rows:
         key = notice_key(row)
         url = url_identity(row["official_url"])
-        canonical = aliases.get(key) or urls.get(url) or key
-        aliases[key] = canonical
-        urls[url] = canonical
-        result[canonical] = {**row, "id": stable_id(canonical)}
+        canonical = aliases.get(key) or urls.get(url)
+        if canonical:
+            aliases[key] = canonical
+            urls[url] = canonical
+            result[canonical] = {**row, "id": stable_id(canonical)}
+            continue
+        canonical = next((other for other, kept in result.items() if same_notice(kept, row)), None)
+        aliases[key] = urls[url] = canonical or key
+        if not canonical:
+            result[key] = {**row, "id": stable_id(key)}
+            continue
+        kept = result[canonical]
+        better, other = (row, kept) if richness(row, manual) > richness(kept, manual) else (kept, row)
+        merged = {**better, "id": stable_id(canonical)}
+        for field in FILL:
+            if not merged[field] and other[field]:
+                merged[field] = other[field]
+        if field_start_after_end(merged):
+            merged["start"] = better["start"] if not field_start_after_end(better) else ""
+        merged["fields"] = "|".join(dict.fromkeys(better["fields"].split("|") + other["fields"].split("|")))
+        result[canonical] = merged
     return list(result.values())
+
+
+def field_start_after_end(row):
+    return bool(row["start"] and row["end"]
+                and row["start"] > (row["end"] if "T" in row["end"] else row["end"] + "T23:59"))
 
 
 def stable_id(key):

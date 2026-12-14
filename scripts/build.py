@@ -10,7 +10,7 @@ from datetime import datetime
 from email.utils import format_datetime
 from pathlib import Path
 
-from catalog import KST, REGIONS, ROOT, TOPICS, merge_rows, normalize, read_csv, read_json
+from catalog import KST, REGIONS, ROOT, TOPICS, merge_rows, normalize, notice_key, read_csv, read_json
 
 APP = ROOT / "app"
 DATA = ROOT / "data"
@@ -256,7 +256,8 @@ def build(demo=False):
     for row in automatic + manual:
         if row["source"] not in sources:
             raise ValueError(f'등록되지 않은 출처 {row["source"]}')
-    rows = merge_rows(automatic + manual)
+    # 같은 공고가 API·RSS·CSV에 함께 있으면 하나로 합친다. CSV 출처의 공고를 가장 믿는다.
+    rows = merge_rows(automatic + manual, {notice_key(row) for row in manual})
 
     publisher = os.getenv("ADSENSE_PUBLISHER_ID", "")
     slot = os.getenv("ADSENSE_SLOT_ID", "")
