@@ -5,7 +5,9 @@
 """
 import hashlib
 import json
+import os
 import re
+from collections import Counter
 from datetime import date, timedelta
 from urllib.parse import parse_qsl, unquote, urlencode, urljoin, urlsplit
 from urllib.request import Request, urlopen
@@ -92,9 +94,10 @@ def notice_id(link, row):
     return "moef-" + hashlib.sha256(basis.encode()).hexdigest()[:16]
 
 
-def parse(rows, today, checked_on):
-    """같은 공고가 지역·보조사업별로 여러 행이므로 공고 하나로 합친다."""
+def parse(rows, today, checked_on, why=None):
+    """같은 공고가 지역·보조사업별로 여러 행이므로 공고 하나로 합친다. why에 뺀 이유를 센다."""
     found = {}
+    why = Counter() if why is None else why
     for row in rows:
         def get(key):
             return text_only(str(row.get(key) or ""))
@@ -102,20 +105,34 @@ def parse(rows, today, checked_on):
         title = get("PBLANC_NM")
         link = notice_link(str(row.get("PBLANC_POPUP_URL") or ""))
         organization = get("JRSD_NM")
-        if not title or not link or not organization or EXCLUDES.search(title):
+        if not title or not organization:
+            why["공고명·부처 없음"] += 1
+            continue
+        if not link:
+            why["공고 링크 없음·다른 도메인"] += 1
+            continue
+        if EXCLUDES.search(title):
+            why["결과·행사 등 제외어"] += 1
             continue
         fields = topics_in(title) or topics_in(get("DDTLBZ_NM") + " " + get("DTLBZ_NM"))
         scope = " ".join((title, get("SPORT_TRGET_CN"), get("SPORT_CND_CN")))
-        if not fields or not INSTITUTIONS.search(scope):
+        if not fields:
+            why["분야 단어 없음"] += 1
+            continue
+        if not INSTITUTIONS.search(scope):
+            why["기관 대상 아님"] += 1
             continue
         start = day(get("RCEPT_BEGIN_DE")) or day(get("PBLANC_BEGIN_DE"))
         end = day(get("RCEPT_END_DE")) or day(get("PBLANC_END_DE"))
         if start and end and start > (end if "T" in end else end + "T23:59"):
             start, end = "", ""
         if end and date.fromisoformat(end[:10]) < today:
+            why["마감 지남"] += 1
             continue
         if not end and (not start or date.fromisoformat(start[:10]) < today - timedelta(days=FRESH_DAYS)):
+            why["날짜 모름·오래됨"] += 1
             continue
+        why["통과"] += 1
         source_id = notice_id(link, row)
         notice = found.setdefault(source_id, {
             "source": "bojo", "source_id": source_id, "title": title, "organization": organization,
@@ -137,7 +154,12 @@ def fetch_page(key, year, page):
     return payload
 
 
-def collect(key, today, fetch=fetch_page, log=print):
+def notice(message):
+    """GitHub Actions에서는 로그인 없이 보이는 실행 요약에 남긴다."""
+    print(("::notice title=국고보조사업 공모::" if os.getenv("GITHUB_ACTIONS") else "") + message)
+
+
+def collect(key, today, fetch=fetch_page, log=notice):
     """올해와 내년 사업연도의 공모를 모두 받아 고른다. 12월에는 다음 해 공모가 먼저 나온다."""
     key = unquote(key.strip())  # 인코딩된 키를 넣어도 한 번만 인코딩되게 한다.
     rows = []
@@ -152,7 +174,14 @@ def collect(key, today, fetch=fetch_page, log=print):
             page += 1
         log(f"국고보조사업 공모 · {year}년도 {received}/{total}행")
     if rows:
+        # 공개 데이터의 형식만 남긴다(인증키는 들어 있지 않다).
         sample = urlsplit(str(rows[0].get("PBLANC_POPUP_URL") or ""))
-        log(f"국고보조사업 공모 · 공고 주소 형식 {sample.netloc or '(상대 주소)'}{sample.path} "
-            f"변수 {sorted(k for k, _ in parse_qsl(sample.query))}")
-    return parse(rows, today, today.isoformat())
+        hosts = Counter(urlsplit(str(row.get("PBLANC_POPUP_URL") or "")).netloc or "(빈 값·상대)" for row in rows)
+        log(f"국고보조사업 공모 · 링크 {dict(hosts.most_common(3))} 예 {sample.path} "
+            f"변수 {sorted(k for k, _ in parse_qsl(sample.query))} · 접수마감 예 "
+            f"{[str(row.get('RCEPT_END_DE')) for row in rows[:3]]} 공고종료 예 "
+            f"{[str(row.get('PBLANC_END_DE')) for row in rows[:3]]}")
+    why = Counter()
+    result = parse(rows, today, today.isoformat(), why)
+    log(f"국고보조사업 공모 · 행 {len(rows)} → 공고 {len(result)}건 · {dict(why.most_common())}")
+    return result
