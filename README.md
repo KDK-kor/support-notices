@@ -1,0 +1,129 @@
+# 지원사업 모음
+
+사회복지기관과 비영리단체가 복지 분야의 사업비 지원·공모사업과 수행기관 모집 공고를 찾는 한국어 사이트입니다. 사회복지, 청소년, 장애인, 아동, 노인, 가족·여성, 다문화, 문화예술, 디지털·IT, 지역공동체 분야를 다룹니다. 방문자는 검색·필터로 공고를 찾은 뒤 주최 기관의 공식 사이트로 이동합니다.
+
+## 1. 내 컴퓨터에서 열기
+
+이 폴더에는 정적 웹사이트의 소스가 들어 있습니다. Python 3.9 이상이면 필요한 라이브러리를 따로 설치하지 않아도 됩니다. 데이터베이스나 상시 실행 서버가 없어 GitHub Pages로 첫 버전을 운영할 수 있습니다.
+
+1. VS Code에서 **파일 → 폴더 열기**로 이 폴더를 열고 **터미널 → 새 터미널**을 선택합니다.
+2. 터미널에 아래 두 줄을 차례로 입력합니다.
+3. 브라우저에서 [http://localhost:8000](http://localhost:8000)을 엽니다. 서버를 끄려면 터미널에서 `Ctrl+C`를 누릅니다.
+
+```sh
+python3 scripts/build.py
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+Windows에서는 위 명령의 `python3`을 `py -3`으로 바꾸면 됩니다. Python이 없다면 [Python 공식 다운로드](https://www.python.org/downloads/)에서 설치합니다. `8000`을 이미 사용하는 프로그램이 있다면 명령어와 브라우저 주소를 둘 다 `8001`로 바꾸세요.
+
+처음 화면에 접수 중인 항목이 0건일 수 있습니다. **전체 상태 보기**를 누르면 마감되었거나 마감일을 확인해야 하는 실제 공고도 볼 수 있습니다. 검색·상세를 테스트하려면 아래 명령으로 개발용 예시를 따로 빌드하고 [http://localhost:8001](http://localhost:8001)을 엽니다. `dist-demo`에는 가상 공고 표시가 붙고 광고가 비활성화됩니다. 배포 워크플로는 `dist`만 게시합니다.
+
+```sh
+python3 scripts/build.py --demo
+python3 -m http.server 8001 --bind 127.0.0.1 --directory dist-demo
+```
+
+## 2. 공고 등록과 수정
+
+`data/notices.csv`를 UTF-8 CSV로 저장합니다. 머리글은 그대로 두고 공고마다 한 줄을 쓰세요. Excel에서 저장할 때는 **CSV UTF-8(쉼표로 분리)**를 고르고, 날짜 열을 텍스트로 지정하면 형식이 바뀌는 문제를 피할 수 있습니다. 쉼표가 들어가는 값은 큰따옴표로 감쌉니다. 예제는 `data/demo.csv`에서 볼 수 있습니다.
+
+| 열 | 입력 방법 |
+| --- | --- |
+| `source`, `source_id` | `data/sources.json`에 등록된 출처 코드와 원본 공고 번호. 수정·연장 시 기존 값을 유지합니다. |
+| `title`, `organization` | 공고명과 주최 기관명 |
+| `fields` | 사회복지, 청소년, 장애인, 아동, 노인, 가족·여성, 다문화, 문화예술, 디지털·IT, 지역공동체 중 하나 이상. 여러 개면 `장애인\|아동`처럼 입력합니다. 문화예술·디지털·IT 공고는 복지기관·비영리단체가 신청할 수 있거나 복지 대상자를 위한 사업만 등록합니다(일반 기업 지원 제외). |
+| `eligibility`, `regions` | 신청 가능한 기관·단체의 조건과 신청 가능 지역을 별도로 입력합니다. 전주시 한정이면 지역 필터는 `전북`, 자격에는 전주시 조건을 적습니다. 군산 한정이면 `군산`을 선택하세요. 전북 필터에는 군산이 포함됩니다. 전국 공고는 `전국`으로 탐색합니다. |
+| `amount`, `conditions` | 기관당 지원 금액·현물 규모와 별도로 확인한 지원 조건. 총사업비만 발표되면 기관당 금액을 비워 둡니다. |
+| `start`, `end` | 한국 시간 기준 `YYYY-MM-DD` 또는 `YYYY-MM-DDTHH:MM`. 날짜만 있으면 시작일 00:00부터 마감일 밤까지로 표시합니다. 일별 접수 시간과 예외는 `conditions`에 적습니다. 마감 미확인·모집 완료 시까지인 경우 `end`를 비워 두면 상태는 **원문 확인**입니다. |
+| `official_url`, `apply_url` | 공식 공고의 HTTPS 주소. 별도 공식 신청 주소가 확인됐을 때만 `apply_url`을 추가합니다. |
+| `checked_on` | 공식 공고를 마지막으로 확인한 한국 날짜 `YYYY-MM-DD` |
+| `ad_reviewed` | 기본은 공란. 자격·지역·기관당 지원 규모·마감·지원 조건을 직접 확인해 충분히 정리했고 해당 콘텐츠에 광고를 붙일 수 있는 경우에만 `yes`입니다. |
+
+확인하지 못한 값은 빈칸으로 두면 화면에 **원문 확인**이 표시됩니다. 공고문과 첨부파일은 복제하지 않고 확인한 사실과 공식 링크만 등록합니다. 사업비 지원·수행기관 모집만 등록합니다. 채용, 선정 결과, 행사 공고는 제외합니다.
+
+정정·마감 연장은 기존 행에서 필요한 값을 고치고 `checked_on`을 갱신한 뒤 다시 빌드합니다. 같은 출처 ID 또는 같은 공식 URL은 한 건으로 표시됩니다. 주최 기관이 정정 공고를 새 주소로 게시했다면 동일 사업인지 확인한 후 기존 수동 행의 ID를 유지하며 주소를 수정합니다. 자동 공고를 직접 보강할 때는 같은 `source`, `source_id`로 CSV에 전체 행을 추가합니다. 그 행은 API 값보다 우선하므로 이후 마감 연장도 CSV에서 함께 검토합니다.
+
+## 3. 매일 자동 수집과 새 출처 추가
+
+조사 결과와 기관별 공식 링크는 [출처 조사표](SOURCES.md)에 있습니다. 기업마당 공식 API의 RSS 형식부터 연결했습니다. 공고 ID, 제목, 소관 기관, 명확한 접수 기간, 공식 공고·신청 주소를 가져옵니다. 지원 자격·기관당 금액·신청 지역은 API에서 확인하기 어려워 빈칸으로 둡니다. 제목과 기관 모집 기준이 모두 맞는 공고만 선별하므로 제목에 관련 분야가 없는 공고는 CSV로 보완하세요.
+
+1. [기업마당 지원사업정보 API](https://www.bizinfo.go.kr/apiDetail.do?id=bizinfoApi)의 **사용신청**에서 인증키를 발급받습니다. 공개·광고 환경에 가져올 항목의 이용 범위가 애매하다면 [기업마당 저작권 정책](https://www.bizinfo.go.kr/biz/bizd/selectBIZD120View.do)과 발급 안내를 확인합니다.
+2. GitHub 저장소의 **Settings → Secrets and variables → Actions → Secrets**에서 `BIZINFO_API_KEY`를 추가합니다. 키를 CSV·소스·커밋에 넣지 않습니다.
+3. **Actions → 지원사업 수집 및 배포 → Run workflow**로 첫 수집을 실행합니다. 이후 `.github/workflows/publish.yml`이 기본 브랜치 `main`에서 매일 **08:17 한국 시간**에 실행됩니다. GitHub 대기열에 따라 늦어질 수 있습니다.
+4. 성공 시 `data/automatic.json`에 공고와 출처별 성공 시각이 저장됩니다. API 오류가 나면 그 파일을 그대로 두고 직전 데이터로 배포합니다. 실패는 Actions 결과에도 표시됩니다. API에서 항목이 내려간 사유는 알 수 없으므로 기존 항목은 저장해 두며, 확인된 마감일이 지나면 화면에서 자동으로 마감됩니다.
+
+로컬에서 수집할 때는 터미널 세션에 `BIZINFO_API_KEY` 환경 변수를 설정한 다음 `python3 scripts/collect.py`와 `python3 scripts/build.py`를 실행합니다. 키가 없으면 수집을 건너뛰고 현재 파일로 빌드합니다. 배포에 사용하는 브랜치에 이름이 다르거나 봇이 커밋할 수 없는 보호 규칙이 있으면 워크플로의 `main`과 쓰기 권한을 저장소 설정에 맞게 조정합니다. 공개 저장소가 60일 동안 활동이 없으면 GitHub에서 예약 실행을 끌 수 있으므로 Actions 탭에서 다시 활성화하면 됩니다. [GitHub 예약 실행 공식 안내](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+
+**출처를 추가하려면** 공식 공고 게시판, 이용 조건, API·RSS 문서, 반환 항목을 [출처 조사표](SOURCES.md)에 적습니다. `data/sources.json`에 기관 코드와 `name`, `mode`, `url`을 추가합니다. 수동 출처는 `mode: "csv"`로 두고 CSV에 공고를 적으면 됩니다. 자동 출처는 응답을 `scripts/catalog.py`가 검증하는 형식으로 변환하는 코드를 추가하고, 출처별 성공 시각을 갱신합니다. 원본 ID가 유지되는 정정과 응답 오류 때 이전 데이터가 유지되는지 확인한 뒤 예약 작업에 넣습니다.
+
+**매일 검색으로 새 공고 찾기.** Claude 데스크톱 앱의 예약 작업 `daily-notice-discovery`가 매일 오전 9시에 "공모사업", "수행기관 모집" 같은 검색어와 분야 이름으로 새 공고와 새 기관을 찾습니다. 공식 공고를 열어 확인한 것만 `data/notices.csv`에 추가하고, 처음 보는 기관은 `data/sources.json`과 `SOURCES.md`에 넣습니다. 기관 대상인지, 사업비 지원인지 애매한 공고는 `data/review.csv`에 남기니 가끔 열어 보고 등록하거나 지우세요. 실행 기록은 `logs/discovery/날짜.md`에 쌓입니다. 이 작업은 이 컴퓨터에서 Claude 앱이 켜져 있을 때 실행되고, 꺼져 있었다면 다음에 앱을 열 때 실행됩니다. 실행할 때마다 Claude 사용량이 듭니다.
+
+`AGENTS.md`는 다른 컴퓨터에서 작업할 때 AI가 읽는 운영 안내입니다. 매일 실행과 재수집은 Python과 GitHub Actions가 맡으므로 AI 호출 비용이 들지 않습니다. CSV 기관의 정식 신규 공고는 운영자가 직접 확인해 추가합니다.
+
+## 4. 무료로 배포하고 공유하기
+
+1. GitHub에서 빈 **Public** 저장소를 만들고 이름을 예를 들어 `support-notices`로 정하세요. GitHub Free의 공개 저장소에서 Pages를 사용할 수 있습니다. 공개 저장소는 파일과 커밋 기록도 공개됩니다.
+2. [GitHub Desktop](https://desktop.github.com/)을 사용한다면 이 폴더를 로컬 저장소로 만든 뒤 **Publish repository**로 게시할 수 있습니다. 또는 아래 터미널 방법을 사용하세요. `내계정`과 저장소 이름을 실제 값으로 바꿉니다.
+
+```sh
+git init -b main
+git add .
+git commit -m "지원사업 사이트 첫 버전"
+git remote add origin https://github.com/내계정/support-notices.git
+git push -u origin main
+```
+
+3. GitHub 저장소에서 **Settings → Pages → Build and deployment → Source → GitHub Actions**를 선택하세요. 이어서 **Actions → 지원사업 수집 및 배포 → Run workflow**를 실행합니다.
+4. 완료되면 **Settings → Pages**의 주소를 복사해 전달하세요. 기본 프로젝트 주소 형식은 `https://내계정.github.io/support-notices/`입니다. 공고 한 건만 공유할 때는 상세 페이지의 주소를 복사합니다. 방문자는 GitHub 계정 없이 열 수 있습니다. [GitHub Pages 배포 공식 안내](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-a-github-pages-site) · [GitHub Pages 사용 한도](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
+
+**다른 컴퓨터에서 편집하려면** GitHub Desktop의 **File → Clone repository**로 저장소를 내려받습니다. 작업 시작 때 **Fetch origin / Pull origin**, 수정 후 **Commit / Push origin**을 누릅니다. 저장소에 들어 있는 이 README와 `AGENTS.md`를 읽으면 같은 절차로 이어서 작업할 수 있습니다. 편집 권한을 줄 사람만 GitHub 저장소의 **Settings → Collaborators**에서 초대하세요. 자동 수집도 GitHub에 커밋하므로 어느 컴퓨터에서든 편집 전에 최신 변경 사항을 내려받으세요.
+
+### 검색엔진 등록과 공유 미리보기
+
+공개 주소를 알면 빌드가 `sitemap.xml`(전체 공고 주소), `rss.xml`(마감 전 공고 최근 50건), 정식 주소 태그, 카카오톡·SNS 공유 미리보기 태그(`og-image.png`)를 만듭니다. `robots.txt`는 항상 만들고 404 페이지와 `--demo` 빌드는 검색에서 빠지도록 표시합니다. 공개 주소는 저장소 변수 `SITE_URL`이 있으면 그 값을, 없으면 GitHub Pages 주소를 씁니다. 도메인을 연결하면 `SITE_URL`에 `https://도메인`을 넣으세요. 로컬에서 변수 없이 빌드하면 사이트맵과 RSS는 생략된다는 안내가 나옵니다.
+
+| 저장소 변수 | 값 |
+| --- | --- |
+| `SITE_URL` | 선택. `https://도메인` 형식, 끝의 `/`는 없어도 됨 |
+| `NAVER_SITE_VERIFICATION` | 네이버 서치어드바이저 **HTML 태그** 확인 방식의 `content` 값 |
+| `GOOGLE_SITE_VERIFICATION` | 구글 서치 콘솔 **HTML 태그** 확인 방식의 `content` 값 |
+
+1. 배포 후 [네이버 서치어드바이저](https://searchadvisor.naver.com/)에 사이트를 등록하고, HTML 태그의 `content` 값만 `NAVER_SITE_VERIFICATION`에 넣고 다시 배포한 뒤 소유 확인을 누릅니다. **요청 → 사이트맵 제출**에 `sitemap.xml`, **RSS 제출**에 `rss.xml` 주소를 넣습니다.
+2. [구글 서치 콘솔](https://search.google.com/search-console)에서 **URL 접두어** 속성으로 같은 방식으로 확인하고 **Sitemaps**에 `sitemap.xml`을 제출합니다.
+3. 다음은 [웹마스터도구](https://webmaster.daum.net/), Bing은 [웹마스터 도구](https://www.bing.com/webmasters)에서 사이트를 등록합니다.
+4. 공유 미리보기는 [카카오 공유 디버거](https://developers.kakao.com/tool/debugger/sharing)에서 주소를 넣어 확인합니다. 이미지를 바꾼 뒤에는 같은 화면에서 캐시를 초기화합니다.
+
+검색엔진은 도메인 최상위의 `robots.txt`만 읽습니다. `https://내계정.github.io/저장소/` 같은 프로젝트 주소에서는 사이트맵을 서치어드바이저·서치 콘솔에 직접 제출하면 됩니다.
+
+## 5. 애드센스
+
+첫 버전은 광고가 꺼져 있습니다. 애드센스를 신청할 때는 **사이트 → 새 사이트**로 승인받을 주소를 등록합니다. Google이 안내하는 소유권 확인 방법은 애드센스 코드, `ads.txt`, 메타 태그입니다. 이 프로젝트는 송출을 꺼 둔 채 메타 태그 또는 `ads.txt`로 확인할 수 있습니다. [Google 사이트 연결 공식 안내](https://support.google.com/adsense/answer/7584263?hl=ko)
+
+GitHub의 **Settings → Secrets and variables → Actions → Variables**에서 옵션을 설정하고 배포 작업을 다시 실행합니다. 다른 정적 호스팅의 경우 빌드 환경 변수로 동일한 이름을 지정합니다.
+
+| 환경 변수 | 값 |
+| --- | --- |
+| `ADSENSE_PUBLISHER_ID` | 발급받은 `ca-pub-…` |
+| `ADSENSE_VERIFY` | 메타 태그로 사이트를 확인할 경우 `true` |
+| `ADSENSE_ADS_TXT` | `ads.txt`를 생성하려면 `true` |
+| `ADSENSE_SLOT_ID` | 등록한 광고 단위 ID |
+| `ADSENSE_ENABLED` | 사이트가 승인되고 실제 광고를 켤 때만 `true` |
+
+`ads.txt`는 배포 결과의 최상위에 생성됩니다. 브라우저로 **도메인의 루트** `https://도메인/ads.txt`에 접속해서 계정의 `pub-…` 행이 보이는지 확인하세요. GitHub Pages 프로젝트 주소의 `/저장소/ads.txt`는 도메인 루트가 아니므로, 사이트 등록 가능 여부와 루트 제어를 확인하고 필요하면 루트에 게시되는 사이트나 본인 소유 도메인을 사용하세요. 도메인 구매는 무료 배포의 필수 단계가 아닙니다. [Google ads.txt 공식 가이드](https://support.google.com/adsense/answer/12171612?hl=ko)
+
+사이트가 **준비** 상태가 된 후 광고를 켜세요. 광고는 두 가지로 나뉩니다.
+
+- **목록 사이 광고(직접 배치):** 홈의 공고 목록에서 처음 5건 뒤(5건 이하면 목록 끝)에 1개, 이후 5건마다 1개씩 최대 3개가 나옵니다. 검색·필터를 바꿔도 같은 자리의 광고를 다시 요청하지 않습니다. 상세 페이지는 `ad_reviewed`가 `yes`이고 정보가 채워진 공고만 공고 패널 바깥에 1개가 나옵니다.
+- **모바일 전면 광고(자동 광고):** 애드센스 **광고 → 사이트별 → 수정**에서 자동 광고를 켜고, **페이지 내 광고는 끄고**, **오버레이 형식**에서 **전면 광고(비네트)만 켭니다**(앵커 광고는 선택). 같은 화면의 **전면 광고 추가 트리거 허용**은 끄는 것을 권장합니다. 사이트는 화면 폭이 768px 이상이면 사이트 안 링크에 `data-google-vignette="false"`를 붙여 PC에서는 전면 광고가 뜨지 않게 합니다. [Google 전면 광고 제외 안내](https://support.google.com/adsense/answer/17016693)
+
+광고 설정을 바꾸기 전 콘텐츠 이용 조건도 확인하세요.
+
+## 6. 변경 확인
+
+```sh
+python3 -m unittest discover -s tests
+node --test tests/site.test.cjs
+```
+
+Node가 없는 컴퓨터에서도 사이트 빌드와 Python 검사는 실행할 수 있습니다. 홈의 **수집 출처**에서 마지막 성공 시각을 확인하세요. 실제 접수 자격과 시각은 항상 공식 공고가 기준입니다.

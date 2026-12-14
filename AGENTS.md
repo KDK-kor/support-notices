@@ -1,0 +1,9 @@
+# 지원사업 모음 작업 지침
+
+- 운영 절차는 먼저 `README.md`, 출처 근거는 `SOURCES.md`를 확인한다.
+- 매일 08:17 KST 자동 수집은 `.github/workflows/publish.yml`에서 `scripts/collect.py`로 실행한다. 인증키는 환경 변수 `BIZINFO_API_KEY`로만 전달한다.
+- CSV 출처를 검토할 때 공식 게시판과 정정 공고를 열어 사업비 지원·수행기관 모집만 등록한다. 본문과 첨부는 복제하지 않는다. 모르는 값은 비우고, 신청 가능 지역은 실제 자격 조건으로 정한다.
+- 정정과 마감 연장은 기존 `source`, `source_id`를 사용한다. API 실패 시 `data/automatic.json`과 마지막 성공 시각을 보존한다.
+- 가상 공고는 `data/demo.csv`에만 넣는다. 광고는 기본 비활성 상태를 유지한다.
+- 변경 확인은 `python3 -m unittest discover -s tests`, `node --test tests/site.test.cjs`, `python3 scripts/build.py`로 한다. 필요하면 `--demo`를 사용해 모바일 화면을 확인한다.
+- 매일 09:00 Claude 예약 작업(`daily-notice-discovery`)이 검색으로 새 공고·출처를 찾는다. 공식 공고를 열어 확인한 것만 `data/notices.csv`·`data/sources.json`에 넣고, 애매한 것은 `data/review.csv`에 남긴다. 공고를 모아 둔 게시판(복지넷 등)은 발견용으로만 쓰고 원 기관 공고를 출처로 단다. 결과는 `logs/discovery/YYYY-MM-DD.md`에 적는다.

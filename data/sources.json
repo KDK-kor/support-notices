@@ -1,0 +1,257 @@
+{
+  "kywa": {
+    "name": "한국청소년활동진흥원",
+    "mode": "csv",
+    "url": "https://www.kywa.or.kr/pressinfo/notice_list.jsp?cate=BBE7BEF7"
+  },
+  "chest-jb": {
+    "name": "전북 사랑의열매",
+    "mode": "csv",
+    "url": "https://csrhub.chest.or.kr/funds/chest"
+  },
+  "gunsan": {
+    "name": "군산시",
+    "mode": "csv",
+    "url": "https://www.gunsan.go.kr/main/m140"
+  },
+  "bizinfo": {
+    "name": "기업마당",
+    "mode": "api",
+    "url": "https://www.bizinfo.go.kr/web/lay1/bbs/S1T122C128/AS/74/list.do"
+  },
+  "jeonju": {
+    "name": "전주시",
+    "mode": "csv",
+    "url": "https://www.jeonju.go.kr/planweb/board/list.9is?boardUid=9be517a7914528ce01930aa3ddc26cf0&contentUid=ff8080818990c349018b041a879f395a"
+  },
+  "bojo": {
+    "name": "보조금통합포털(국고·지방 보조사업 공모)",
+    "mode": "csv",
+    "url": "https://www.bojo.go.kr/bojo.do"
+  },
+  "mohw": {
+    "name": "보건복지부",
+    "mode": "csv",
+    "url": "https://www.mohw.go.kr/board.es?mid=a10501010000&bid=0003"
+  },
+  "mogef": {
+    "name": "성평등가족부",
+    "mode": "csv",
+    "url": "https://www.mogef.go.kr/nw/ntc/nw_ntc_s001.do?div1=16"
+  },
+  "mcst": {
+    "name": "문화체육관광부",
+    "mode": "csv",
+    "url": "https://www.mcst.go.kr/site/s_notice/notice/noticeList.jsp"
+  },
+  "ncrc": {
+    "name": "국가아동권리보장원",
+    "mode": "csv",
+    "url": "https://www.ncrc.or.kr/ncrc/na/ntt/selectNttList.do?mi=1053&bbsId=1021"
+  },
+  "kordi": {
+    "name": "한국노인인력개발원",
+    "mode": "csv",
+    "url": "https://www.kordi.or.kr/content.do?cmsId=91"
+  },
+  "koddi": {
+    "name": "한국장애인개발원",
+    "mode": "csv",
+    "url": "https://www.koddi.or.kr/bbs/notice01.jsp?brdType=NOT&brdTp=NOT01"
+  },
+  "kead": {
+    "name": "한국장애인고용공단",
+    "mode": "csv",
+    "url": "https://www.kead.or.kr/bbs/deptgongji/bbsPage.do?menuId=MENU0895"
+  },
+  "arte": {
+    "name": "한국문화예술교육진흥원",
+    "mode": "csv",
+    "url": "https://arte.or.kr/notice/business/notice/Business_BoardList.do"
+  },
+  "kdac": {
+    "name": "한국장애인문화예술원",
+    "mode": "csv",
+    "url": "https://kdac.or.kr/board/list?boardManagementNo=29&level=2&menuNo=45"
+  },
+  "arko": {
+    "name": "한국문화예술위원회",
+    "mode": "csv",
+    "url": "https://thearts.arko.or.kr/thearts/news/contest"
+  },
+  "rcs": {
+    "name": "지역문화진흥원",
+    "mode": "csv",
+    "url": "https://www.rcs.or.kr/home/kor/board.do?menuCode=3"
+  },
+  "kcpass": {
+    "name": "중앙사회서비스원",
+    "mode": "csv",
+    "url": "https://www.kcpass.or.kr/board?menuId=MENU002030101000000"
+  },
+  "gfund": {
+    "name": "한국산림복지진흥원 녹색자금",
+    "mode": "csv",
+    "url": "https://gfund.fowi.or.kr/community/bbs/selectBbsList.do?bbsMastrId=BBS000001"
+  },
+  "nps": {
+    "name": "국민연금공단",
+    "mode": "csv",
+    "url": "https://www.nps.or.kr/pnsgdnc/newgdnc/getOHAE0001M0List.do?menuId=MN24000897"
+  },
+  "khnp": {
+    "name": "한국수력원자력",
+    "mode": "csv",
+    "url": "https://www.khnp.co.kr/main/selectWebEventManageList.do?key=382"
+  },
+  "chest": {
+    "name": "사회복지공동모금회 배분신청(중앙·지회)",
+    "mode": "csv",
+    "url": "https://proposal.chest.or.kr/"
+  },
+  "beautifulfund": {
+    "name": "아름다운재단",
+    "mode": "csv",
+    "url": "https://change.beautifulfund.org/apply/"
+  },
+  "kfpd": {
+    "name": "한국장애인재단",
+    "mode": "csv",
+    "url": "https://apply.kfpd.org/notice"
+  },
+  "womenfund": {
+    "name": "한국여성재단",
+    "mode": "csv",
+    "url": "https://womenfund.or.kr/archives/category/notice-and-announce/contest"
+  },
+  "goodneighbors": {
+    "name": "굿네이버스",
+    "mode": "csv",
+    "url": "https://www.goodneighbors.kr/story/notice/1/index.gn"
+  },
+  "babo": {
+    "name": "바보의나눔",
+    "mode": "csv",
+    "url": "https://babo.or.kr/notice"
+  },
+  "hamkke": {
+    "name": "함께일하는재단",
+    "mode": "csv",
+    "url": "https://hamkke.org/business"
+  },
+  "ktngwelfare": {
+    "name": "KT&G복지재단",
+    "mode": "csv",
+    "url": "https://www.ktngwelfare.org/notice/news"
+  },
+  "ccfd": {
+    "name": "신용카드사회공헌재단",
+    "mode": "csv",
+    "url": "https://www.ccfd.or.kr/board_notice01/list.php?tn=board_notice01&G_state=Y"
+  },
+  "kfif": {
+    "name": "금융산업공익재단",
+    "mode": "csv",
+    "url": "https://www.kfif.or.kr/news/notice/_/list"
+  },
+  "klf": {
+    "name": "강원랜드사회공헌재단",
+    "mode": "csv",
+    "url": "https://klf.or.kr/story/notice/"
+  },
+  "posco": {
+    "name": "포스코1%나눔재단",
+    "mode": "csv",
+    "url": "https://www.poscofoundation.org/front/word/notice/list.do"
+  },
+  "daumfoundation": {
+    "name": "다음세대재단",
+    "mode": "csv",
+    "url": "https://www.daumfoundation.org/"
+  },
+  "jbct": {
+    "name": "전북문화관광재단",
+    "mode": "csv",
+    "url": "https://www.jbct.or.kr/organ/site/menu/MENU_000000000000238"
+  },
+  "seoul": {
+    "name": "서울특별시",
+    "mode": "csv",
+    "url": "https://www.seoul.go.kr/news/news_notice.do"
+  },
+  "busan": {
+    "name": "부산광역시",
+    "mode": "csv",
+    "url": "https://www.busan.go.kr/nbgosi"
+  },
+  "daegu": {
+    "name": "대구광역시",
+    "mode": "csv",
+    "url": "https://minwon.daegu.go.kr/pssrp/list"
+  },
+  "incheon": {
+    "name": "인천광역시",
+    "mode": "csv",
+    "url": "https://www.incheon.go.kr/IC010307/list"
+  },
+  "jeonnam-gwangju": {
+    "name": "전남광주통합특별시",
+    "mode": "csv",
+    "url": "https://www.jeonnam-gwangju.go.kr/contentsView.do?pageId=jngj24"
+  },
+  "daejeon": {
+    "name": "대전광역시",
+    "mode": "csv",
+    "url": "https://www.daejeon.go.kr/drh/drhGosiList.do?gosigbn=A&menuSeq=1908"
+  },
+  "ulsan": {
+    "name": "울산광역시",
+    "mode": "csv",
+    "url": "https://www.ulsan.go.kr/u/rep/transfer/notice/list.ulsan?mId=001004002000000000"
+  },
+  "sejong": {
+    "name": "세종특별자치시",
+    "mode": "csv",
+    "url": "https://www.sejong.go.kr/prog/publicNotice/kor/sub02_030301/C1_1/list.do"
+  },
+  "gyeonggi": {
+    "name": "경기도",
+    "mode": "csv",
+    "url": "https://www.gg.go.kr/bbs/board.do?bsIdx=469&menuId=1547"
+  },
+  "gangwon": {
+    "name": "강원특별자치도",
+    "mode": "csv",
+    "url": "https://state.gwd.go.kr/portal/bulletin/notification"
+  },
+  "chungbuk": {
+    "name": "충청북도",
+    "mode": "csv",
+    "url": "https://www.chungbuk.go.kr/www/selectBbsNttList.do?bbsNo=51&key=394"
+  },
+  "chungnam": {
+    "name": "충청남도 보조사업자 공모",
+    "mode": "csv",
+    "url": "https://www.chungnam.go.kr/cnportal/province/province/list.do?menuNo=500758"
+  },
+  "jeonbuk": {
+    "name": "전북특별자치도",
+    "mode": "csv",
+    "url": "https://www.jeonbuk.go.kr/board/list.jeonbuk?boardId=BBS_0000129&menuCd=DOM_000000102002005000"
+  },
+  "gyeongbuk": {
+    "name": "경상북도",
+    "mode": "csv",
+    "url": "https://www.gb.go.kr/page/10109/67.do"
+  },
+  "gyeongnam": {
+    "name": "경상남도",
+    "mode": "csv",
+    "url": "https://www.gyeongnam.go.kr/index.gyeong?menuCd=DOM_000000135003009000"
+  },
+  "jeju": {
+    "name": "제주특별자치도",
+    "mode": "csv",
+    "url": "https://www.jeju.go.kr/news/news/law/jeju2.htm"
+  }
+}

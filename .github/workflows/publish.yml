@@ -1,0 +1,87 @@
+name: 지원사업 수집 및 배포
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 23 * * *' # 매일 한국 시간 08:17
+  workflow_dispatch:
+
+concurrency:
+  group: support-notices-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: read
+    outputs:
+      collection: ${{ steps.collect.outcome }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: 기업마당 갱신
+        id: collect
+        if: github.event_name != 'push'
+        continue-on-error: true
+        env:
+          BIZINFO_API_KEY: ${{ secrets.BIZINFO_API_KEY }}
+        run: python3 scripts/collect.py
+      - uses: actions/configure-pages@v5
+        id: pages
+      - name: 사이트 빌드
+        env:
+          SITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          SITE_URL: ${{ vars.SITE_URL || steps.pages.outputs.base_url }}
+          GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+          NAVER_SITE_VERIFICATION: ${{ vars.NAVER_SITE_VERIFICATION }}
+          ADSENSE_ENABLED: ${{ vars.ADSENSE_ENABLED }}
+          ADSENSE_PUBLISHER_ID: ${{ vars.ADSENSE_PUBLISHER_ID }}
+          ADSENSE_SLOT_ID: ${{ vars.ADSENSE_SLOT_ID }}
+          ADSENSE_VERIFY: ${{ vars.ADSENSE_VERIFY }}
+          ADSENSE_ADS_TXT: ${{ vars.ADSENSE_ADS_TXT }}
+        run: python3 scripts/build.py
+      - name: 성공한 수집 결과 저장
+        if: steps.collect.outcome == 'success'
+        run: |
+          if git diff --quiet -- data/automatic.json; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/automatic.json
+          git commit -m "공고 자동 수집 갱신"
+          git push origin HEAD:main
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
+  report-collection-failure:
+    needs: [build, deploy]
+    if: needs.build.outputs.collection == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - name: 수집 실패 표시
+        run: |
+          echo "::error::자동 수집에 실패했습니다. 배포된 사이트는 마지막으로 저장한 데이터를 사용합니다."
+          exit 1

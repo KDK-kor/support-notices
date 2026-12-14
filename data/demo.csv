@@ -1,0 +1,4 @@
+source,source_id,title,organization,fields,eligibility,regions,amount,start,end,official_url,apply_url,checked_on,conditions,ad_reviewed
+demo,jb-after-school,전북 청소년 방과후 활동 운영기관 모집,가상 운영기관,청소년|아동,전북 소재 청소년기관 및 지역아동센터,전북,기관당 최대 500만 원,2020-01-01,2099-12-20,https://example.org/?preview=jb-after-school,,2026-12-10,프로그램 운영과 활동 재료비에 사용할 수 있습니다.,
+demo,accessible-play,장애아동 지역 돌봄 프로그램 지원,가상 지원재단,장애인|아동|사회복지,장애아동 돌봄 프로그램을 운영하는 비영리기관,전국,기관당 최대 800만 원,2020-01-01,2099-12-22,https://example.org/?preview=accessible-play,,2026-12-10,가족 참여형 프로그램 운영 및 접근성 개선 비용을 지원합니다.,
+demo,gunsan-youth,군산 청소년 디지털 활동 지원사업,가상 공공기관,청소년,군산 지역에서 청소년 프로그램을 수행할 비영리기관,군산,기관당 최대 300만 원,2020-01-01,2099-12-18,https://example.org/?preview=gunsan-youth,,2026-12-10,사업을 마친 뒤 운영 결과를 제출합니다.,
