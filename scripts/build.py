@@ -16,7 +16,9 @@ from catalog import KST, REGIONS, ROOT, TOPICS, merge_rows, normalize, notice_ke
 APP = ROOT / "app"
 DATA = ROOT / "data"
 UNKNOWN = "원문 확인"
-SITE_NAME = "지원사업 모음"
+SITE_NAME = "복지공모 모아"
+# 홈 화면 제목: 검색 결과에 이름과 함께 사람들이 실제로 찾는 말이 보이게 한다.
+HOME_TITLE = f"{SITE_NAME} | 사회복지기관·비영리단체 지원사업·공모사업 한곳에서"
 SITE_DESCRIPTION = "사회복지·아동·청소년·노인·장애인·다문화·문화예술·디지털 등 복지 분야 기관 지원사업·공모사업 공고"
 FEED_LIMIT = 50
 NEW_DAYS = 3           # 처음 올라온 뒤 이 기간 동안 "NEW"로 표시
@@ -157,11 +159,11 @@ def page(title, description, body, base="./", verification="", page_id="", head=
 <body data-page="{page_id}" data-base="{base}">
 <a class="skip" href="#main">본문으로 이동</a>
 <header class="site-header"><div class="frame header-inner">
-<a class="brand" href="{base}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> 지원사업 모음</a>
+<a class="brand" href="{base}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> {SITE_NAME}</a>
 <nav class="site-nav" aria-label="주 메뉴"><a href="{base}weekly/">이번 주 마감</a><a href="{base}?saved=1">찜한 공고</a></nav>
 </div></header>
 {body}
-<footer class="site-footer"><div class="frame"><strong>지원사업 모음</strong><p>신청과 문의는 각 주최 기관의 공식 공고를 확인해 주세요.</p>{report_link}</div></footer>
+<footer class="site-footer"><div class="frame"><strong>{SITE_NAME}</strong><p>신청과 문의는 각 주최 기관의 공식 공고를 확인해 주세요.</p>{report_link}</div></footer>
 </body>
 </html>
 """
@@ -361,7 +363,7 @@ def weekly_text(rows, now, url):
     until = today + timedelta(days=WEEK_DAYS - 1)
     link = (lambda row: f'{url}/notices/{row["id"]}/') if url else (lambda row: f'notices/{row["id"]}/')
     closing, fresh = weekly_groups(rows, now)
-    lines = [f"[지원사업 모음] 이번 주 마감·새 공고 ({today.month}월 {today.day}일~{until.month}월 {until.day}일)", ""]
+    lines = [f"[{SITE_NAME}] 이번 주 마감·새 공고 ({today.month}월 {today.day}일~{until.month}월 {until.day}일)", ""]
     for title, group in (("■ 이번 주 마감", closing), ("■ 새로 올라온 공고", fresh)):
         if not group:
             continue
@@ -564,7 +566,7 @@ def build(demo=False):
     for filename in ("site.css", "site.js", "favicon.png", "og-image.png"):
         shutil.copyfile(APP / filename, staging / filename)
     home_head = noindex if demo else "\n".join(
-        filter(None, [verification_meta(os.environ), seo_head(url, "", SITE_NAME, SITE_DESCRIPTION)]))
+        filter(None, [verification_meta(os.environ), seo_head(url, "", HOME_TITLE, SITE_DESCRIPTION)]))
     settings = read_json(DATA / "site.json")
     report = settings.get("report_url", "")
     if report and not re.fullmatch(r"https://[^\s\"'<>]+", report):
@@ -572,7 +574,7 @@ def build(demo=False):
     fields, regions = landing_groups(rows, now)
     pages = ["weekly/"]
     write(staging / "index.html", page(
-        SITE_NAME, SITE_DESCRIPTION,
+        HOME_TITLE, SITE_DESCRIPTION,
         home(rows, ads, demo, now, browse_html(fields, regions, ""), report),
         verification=verify, page_id="home", head=home_head, report=report,
     ))
@@ -607,7 +609,7 @@ def build(demo=False):
             (staging / "notices" / row["id"] / "deadline.ics").write_bytes(ics(row, now).encode("utf-8"))
     base_path = os.getenv("SITE_BASE_PATH", "")
     error_base = base_path.rstrip("/") + "/" if re.fullmatch(r"/[a-zA-Z0-9_./-]*", base_path) else "/"
-    write(staging / "404.html", page("페이지를 찾을 수 없음 | 지원사업 모음", "존재하지 않는 공고 페이지",
+    write(staging / "404.html", page(f"페이지를 찾을 수 없음 | {SITE_NAME}", "존재하지 않는 공고 페이지",
         '<main id="main" class="frame detail"><h1>페이지를 찾을 수 없어요</h1>'
         '<p>주소를 다시 확인하거나 사이트 홈에서 공고를 검색해 주세요.</p></main>', base=error_base,
         head=noindex))
