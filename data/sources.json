@@ -319,5 +319,10 @@
     "name": "제주특별자치도",
     "mode": "csv",
     "url": "https://www.jeju.go.kr/news/news/law/jeju2.htm"
+  },
+  "seongnam": {
+    "name": "성남시 평생학습(배움숲)",
+    "mode": "csv",
+    "url": "https://learning.seongnam.go.kr/index.do?menu_id=00003220"
   }
 }
