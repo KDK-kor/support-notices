@@ -111,6 +111,7 @@ e나라도움(gosims.go.kr)은 로그인 전용 신청 시스템이라 출처로
 - [한국지역아동센터연합회 외부 연계사업](https://www.hjy.kr/user/business02.php): 약관상 복제 금지
 - [서울 사회적경제 포털](https://sehub.net/archives/category/alarm/opencat) ([RSS](https://sehub.net/archives/category/alarm/opencat/feed))
 - [국가문화예술지원시스템 NCAS](https://www.ncas.or.kr/support/main/list?menuNo=300104): 지역문화재단 공모
+- [커먼즈 공모 모아 보기](https://ngocommons.com/grants) (2026-12-15 추가): 정부·지자체·민간 재단 공모를 모아 마감순으로 보여 주며, 공고마다 원 기관 링크("공고 보기")가 있습니다. 접수 중·예정 약 40건. robots.txt 전체 허용, 이용약관 없음. 처음 보는 재단(인권재단 사람, 환경재단, 우천복지재단, 아이들과미래재단, 대한사회복지회, 숲과나눔, 부천희망재단 등)을 찾는 데 특히 쓸모가 있습니다
 - [한국장애인복지관협회 후원배분](https://www.kawid.or.kr/kawid/bbs/board.php?bo_table=bo_08): 기업·재단의 물품·사업비 배분 안내가 월 1~3건. 대부분 다른 재단 공모를 다시 알리는 글이라 원 재단 공고를 출처로 답니다. RSS 막힘, robots.txt 없음
 - [경기복지재단 공지](https://ggwf.gg.go.kr/archives/category/gfnews/gfnotice): 가끔 기관 대상 모집(AI복지 실증 참여기관 등)
 - [서울시복지재단 재단소식](https://www.welfare.seoul.kr/web/contents/communication1-1.do): 공모 전용 게시판이 없고 세미나·채용이 대부분. 사업비 공모는 드묾
