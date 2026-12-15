@@ -92,9 +92,16 @@ git push -u origin main
 
 **다른 컴퓨터에서 편집하려면** GitHub Desktop의 **File → Clone repository**로 저장소를 내려받습니다. 작업 시작 때 **Fetch origin / Pull origin**, 수정 후 **Commit / Push origin**을 누릅니다. 저장소에 들어 있는 이 README와 `AGENTS.md`를 읽으면 같은 절차로 이어서 작업할 수 있습니다. 편집 권한을 줄 사람만 GitHub 저장소의 **Settings → Collaborators**에서 초대하세요. 자동 수집도 GitHub에 커밋하므로 어느 컴퓨터에서든 편집 전에 최신 변경 사항을 내려받으세요.
 
+### 도메인
+
+사이트 주소는 **https://bokjigongmo.kr** 입니다(2026-12-15 연결, 호스팅케이알에서 구입, 자동 연장 확인 필요).
+- 호스팅케이알 DNS: A 레코드 4개(`185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`), `www` CNAME `kdk-kor.github.io`
+- GitHub 저장소 Settings → Pages → Custom domain에 `bokjigongmo.kr`, Enforce HTTPS 켜짐
+- 예전 주소 `kdk-kor.github.io/support-notices/`와 `www.bokjigongmo.kr`은 새 주소로 자동 이동합니다.
+
 ### 검색엔진 등록과 공유 미리보기
 
-공개 주소를 알면 빌드가 `sitemap.xml`(전체 공고 주소), `rss.xml`(마감 전 공고 최근 50건), 정식 주소 태그, 카카오톡·SNS 공유 미리보기 태그(`og-image.png`)를 만듭니다. `robots.txt`는 항상 만들고 404 페이지와 `--demo` 빌드는 검색에서 빠지도록 표시합니다. 공개 주소는 저장소 변수 `SITE_URL`이 있으면 그 값을, 없으면 GitHub Pages 주소를 씁니다. 도메인을 연결하면 `SITE_URL`에 `https://도메인`을 넣으세요. 로컬에서 변수 없이 빌드하면 사이트맵과 RSS는 생략된다는 안내가 나옵니다.
+공개 주소를 알면 빌드가 `sitemap.xml`(전체 공고 주소), `rss.xml`(마감 전 공고 최근 50건), 정식 주소 태그, 카카오톡·SNS 공유 미리보기 태그(`og-image.png`)를 만듭니다. `robots.txt`는 항상 만들고 404 페이지와 `--demo` 빌드는 검색에서 빠지도록 표시합니다. 공개 주소는 저장소 변수 `SITE_URL`이 있으면 그 값을, 없으면 GitHub Pages에 연결된 주소(지금은 `https://bokjigongmo.kr`)를 씁니다. 로컬에서 변수 없이 빌드하면 사이트맵과 RSS는 생략된다는 안내가 나옵니다.
 
 | 저장소 변수 | 값 |
 | --- | --- |

@@ -15,7 +15,7 @@ from urllib.request import Request, urlopen
 from catalog import KST, normalize, official_url
 from rules import EXCLUDES, INSTITUTIONS, PROGRAMS, text_only, topics_in
 
-USER_AGENT = "SupportNotices/1.0 (+https://kdk-kor.github.io/support-notices/)"
+USER_AGENT = "SupportNotices/1.0 (+https://bokjigongmo.kr/)"
 MAX_BYTES = 5 * 1024 * 1024
 DETAIL_LIMIT = 10        # 출처 하나당 하루에 여는 상세 페이지 수
 OLDEST_DAYS = 90         # 이보다 오래된 RSS 글은 보지 않는다
