@@ -13,7 +13,7 @@
       "end": "",
       "official_url": "https://www.mohw.go.kr/board.es?mid=a10501010000&bid=0003&list_no=1492887&act=view",
       "apply_url": "",
-      "checked_on": "2026-12-15",
+      "checked_on": "2026-12-16",
       "conditions": "",
       "ad_reviewed": "",
       "added_on": "2026-12-15"
@@ -31,7 +31,7 @@
       "end": "",
       "official_url": "https://www.mohw.go.kr/board.es?mid=a10501010000&bid=0003&list_no=1492886&act=view",
       "apply_url": "",
-      "checked_on": "2026-12-15",
+      "checked_on": "2026-12-16",
       "conditions": "",
       "ad_reviewed": "",
       "added_on": "2026-12-15"
@@ -49,7 +49,7 @@
       "end": "",
       "official_url": "https://www.mogef.go.kr/nw/ntc/nw_ntc_s001d.do?mid=news400&div1=16&bbtSn=711599",
       "apply_url": "",
-      "checked_on": "2026-12-15",
+      "checked_on": "2026-12-16",
       "conditions": "",
       "ad_reviewed": "",
       "added_on": "2026-12-15"
@@ -67,7 +67,7 @@
       "end": "",
       "official_url": "https://www.mogef.go.kr/nw/ntc/nw_ntc_s001d.do?mid=news400&div1=16&bbtSn=711563",
       "apply_url": "",
-      "checked_on": "2026-12-15",
+      "checked_on": "2026-12-16",
       "conditions": "",
       "ad_reviewed": "",
       "added_on": "2026-12-15"
@@ -85,7 +85,7 @@
       "end": "",
       "official_url": "https://www.mogef.go.kr/nw/ntc/nw_ntc_s001d.do?mid=news400&div1=16&bbtSn=711536",
       "apply_url": "",
-      "checked_on": "2026-12-15",
+      "checked_on": "2026-12-16",
       "conditions": "",
       "ad_reviewed": "",
       "added_on": "2026-12-15"
@@ -121,7 +121,7 @@
       "end": "2027-01-04T18:00",
       "official_url": "https://www.ncrc.or.kr/ncrc/na/ntt/selectNttInfo.do?nttSn=11575&mi=1053",
       "apply_url": "",
-      "checked_on": "2026-12-15",
+      "checked_on": "2026-12-16",
       "conditions": "",
       "ad_reviewed": "",
       "added_on": "2026-12-15"
@@ -139,7 +139,7 @@
       "end": "",
       "official_url": "https://www.ncrc.or.kr/ncrc/na/ntt/selectNttInfo.do?nttSn=11571&mi=1053",
       "apply_url": "",
-      "checked_on": "2026-12-15",
+      "checked_on": "2026-12-16",
       "conditions": "",
       "ad_reviewed": "",
       "added_on": "2026-12-15"
@@ -157,22 +157,58 @@
       "end": "2027-01-03",
       "official_url": "https://www.ncrc.or.kr/ncrc/na/ntt/selectNttInfo.do?nttSn=11537&mi=1053",
       "apply_url": "",
-      "checked_on": "2026-12-15",
+      "checked_on": "2026-12-16",
       "conditions": "",
       "ad_reviewed": "",
       "added_on": "2026-12-15"
+    },
+    {
+      "source": "bojo",
+      "source_id": "202600000570139900002B",
+      "title": "2027년 특별주기 독립기념행사 지원사업 모집 공고",
+      "organization": "국가보훈부",
+      "fields": "문화예술|청소년|아동",
+      "eligibility": "",
+      "regions": "",
+      "amount": "",
+      "start": "2026-12-09",
+      "end": "2026-12-18",
+      "official_url": "https://www.bojo.go.kr/bojo.do?popShareUrl=/ia/getIA005100Popup.do?&bsnsyear=&wdrLcgvCode=&labSfrndCode=&manageBsnsId=&nttId=202600000570139900002B&pid=POPUP&title=%EA%B3%B5%EB%AA%A8%EC%A0%95%EB%B3%B4",
+      "apply_url": "",
+      "checked_on": "2026-12-16",
+      "conditions": "",
+      "ad_reviewed": "",
+      "added_on": "2026-12-16"
+    },
+    {
+      "source": "mohw",
+      "source_id": "1492936",
+      "title": "2027년 보건복지부 소관 장애인단체 국고보조사업 공모사업 공고",
+      "organization": "보건복지부",
+      "fields": "장애인",
+      "eligibility": "",
+      "regions": "",
+      "amount": "",
+      "start": "",
+      "end": "",
+      "official_url": "https://www.mohw.go.kr/board.es?mid=a10501010000&bid=0003&list_no=1492936&act=view",
+      "apply_url": "",
+      "checked_on": "2026-12-16",
+      "conditions": "",
+      "ad_reviewed": "",
+      "added_on": "2026-12-16"
     }
   ],
   "last_success": {
-    "mohw": "2026-12-15T02:38:16+09:00",
-    "mogef": "2026-12-15T02:38:16+09:00",
-    "mcst": "2026-12-15T02:38:16+09:00",
-    "ncrc": "2026-12-15T03:10:51+09:00",
-    "beautifulfund": "2026-12-15T03:10:51+09:00",
-    "babo": "2026-12-15T03:10:51+09:00",
+    "mohw": "2026-12-16T01:49:36+09:00",
+    "mogef": "2026-12-16T01:49:36+09:00",
+    "mcst": "2026-12-16T01:49:36+09:00",
+    "ncrc": "2026-12-16T01:49:36+09:00",
+    "beautifulfund": "2026-12-16T01:49:36+09:00",
+    "babo": "2026-12-16T01:49:36+09:00",
     "klf": "2026-12-15T02:02:00+09:00",
-    "daumfoundation": "2026-12-15T03:10:51+09:00",
-    "seoul": "2026-12-15T03:10:51+09:00",
-    "bojo": "2026-12-15T02:38:16+09:00"
+    "daumfoundation": "2026-12-16T01:49:36+09:00",
+    "seoul": "2026-12-16T01:49:36+09:00",
+    "bojo": "2026-12-16T01:49:36+09:00"
   }
 }
