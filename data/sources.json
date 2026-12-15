@@ -324,5 +324,20 @@
     "name": "성남시 평생학습(배움숲)",
     "mode": "csv",
     "url": "https://learning.seongnam.go.kr/index.do?menu_id=00003220"
+  },
+  "kdissw": {
+    "name": "한국자활복지개발원",
+    "mode": "csv",
+    "url": "https://www.kdissw.or.kr/board.es?mid=a10501040000&bid=0046"
+  },
+  "ggcf": {
+    "name": "경기문화재단",
+    "mode": "csv",
+    "url": "https://www.ggcf.kr/boards/businessNotices/articles"
+  },
+  "gwcf": {
+    "name": "강원문화재단",
+    "mode": "csv",
+    "url": "https://gwcf.or.kr/ko/culture-business/business.html?no=0"
   }
 }
