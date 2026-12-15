@@ -5,8 +5,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from build import (FEED_LIMIT, robots_txt, rss_xml, seo_head, site_url, sitemap_xml,
-                   verification_meta)
+import json
+
+from build import (APP, FEED_LIMIT, SITE_DESCRIPTION, STATIC_FILES, robots_txt, rss_xml, seo_head, site_url,
+                   sitemap_xml, structured_data, verification_meta, web_manifest)
 from catalog import KST
 
 
@@ -60,6 +62,21 @@ class SeoTest(unittest.TestCase):
                       sitemap)
         self.assertIn("Sitemap: https://example.org/sitemap.xml", robots_txt(self.URL))
         self.assertNotIn("Sitemap", robots_txt(""))
+
+    def test_structured_data_names_site_and_logo(self):
+        tag = structured_data(self.URL)
+        data = json.loads(tag.split(">", 1)[1].rsplit("<", 1)[0])
+        types = {item["@type"]: item for item in data["@graph"]}
+        self.assertEqual(types["WebSite"]["name"], "복지공모 모아")
+        self.assertEqual(types["Organization"]["logo"]["url"], "https://example.org/icon-512.png")
+        self.assertEqual(structured_data(""), "")
+
+    def test_brand_files_exist_and_manifest_points_to_them(self):
+        for filename in STATIC_FILES:
+            self.assertTrue((APP / filename).is_file(), filename)
+        icons = [icon["src"] for icon in json.loads(web_manifest())["icons"]]
+        self.assertTrue(all(src in STATIC_FILES for src in icons))
+        self.assertLessEqual(len(SITE_DESCRIPTION), 120)
 
 
 if __name__ == "__main__":

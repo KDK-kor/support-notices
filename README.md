@@ -101,7 +101,7 @@ git push -u origin main
 
 ### 검색엔진 등록과 공유 미리보기
 
-공개 주소를 알면 빌드가 `sitemap.xml`(전체 공고 주소), `rss.xml`(마감 전 공고 최근 50건), 정식 주소 태그, 카카오톡·SNS 공유 미리보기 태그(`og-image.png`)를 만듭니다. `robots.txt`는 항상 만들고 404 페이지와 `--demo` 빌드는 검색에서 빠지도록 표시합니다. 공개 주소는 저장소 변수 `SITE_URL`이 있으면 그 값을, 없으면 GitHub Pages에 연결된 주소(지금은 `https://bokjigongmo.kr`)를 씁니다. 로컬에서 변수 없이 빌드하면 사이트맵과 RSS는 생략된다는 안내가 나옵니다.
+공개 주소를 알면 빌드가 `sitemap.xml`(전체 공고 주소), `rss.xml`(마감 전 공고 최근 50건), 정식 주소 태그, 카카오톡·SNS 공유 미리보기 태그(`og-image.png`)를 만듭니다. 홈 화면에는 구글 검색 결과의 사이트 이름·로고용 구조화 데이터도 넣습니다. 로고 원본은 `app/logo.svg`이고, 파비콘(`favicon.ico`·`favicon.svg`)·홈 화면 아이콘(`apple-touch-icon.png`, `icon-*.png`)·공유 이미지는 같은 모양으로 맞춰 두었습니다. 검색 결과 소개글은 `scripts/build.py`의 `SITE_DESCRIPTION`에서 고칩니다. `robots.txt`는 항상 만들고 404 페이지와 `--demo` 빌드는 검색에서 빠지도록 표시합니다. 공개 주소는 저장소 변수 `SITE_URL`이 있으면 그 값을, 없으면 GitHub Pages에 연결된 주소(지금은 `https://bokjigongmo.kr`)를 씁니다. 로컬에서 변수 없이 빌드하면 사이트맵과 RSS는 생략된다는 안내가 나옵니다.
 
 | 저장소 변수 | 값 |
 | --- | --- |

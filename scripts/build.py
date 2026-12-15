@@ -19,7 +19,21 @@ UNKNOWN = "원문 확인"
 SITE_NAME = "복지공모 모아"
 # 홈 화면 제목: 검색 결과에 이름과 함께 사람들이 실제로 찾는 말이 보이게 한다.
 HOME_TITLE = f"{SITE_NAME} | 사회복지기관·비영리단체 지원사업·공모사업 한곳에서"
-SITE_DESCRIPTION = "사회복지·아동·청소년·노인·장애인·다문화·문화예술·디지털 등 복지 분야 기관 지원사업·공모사업 공고"
+# 검색 결과 제목 아래에 보이는 소개글. 구글은 대략 80~110자(한글)까지 보여 준다.
+SITE_DESCRIPTION = ("사회복지기관·비영리단체를 위한 공모사업·지원사업 공고를 매일 모아 보여 줍니다. "
+                    "아동·청소년·노인·장애인·다문화·지역공동체 분야를 마감일·지역별로 찾고 공식 공고로 바로 이동하세요.")
+SITE_ALTERNATE_NAMES = ["복지공모모아", "bokjigongmo"]
+THEME_COLOR = "#243b53"
+# app/에서 그대로 복사하는 파일. 로고 원본은 logo.svg.
+STATIC_FILES = ("site.css", "site.js", "favicon.ico", "favicon.png", "favicon.svg", "logo.svg",
+                "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable.png", "og-image.png")
+BRAND_MARK = ('<svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">'
+              '<rect width="64" height="64" rx="14" fill="#243b53"/>'
+              '<rect x="14" y="12" width="30" height="40" rx="4" fill="#fff"/>'
+              '<rect x="20" y="22.25" width="18" height="3.5" rx="1.75" fill="#243b53"/>'
+              '<rect x="20" y="29.25" width="18" height="3.5" rx="1.75" fill="#243b53"/>'
+              '<rect x="20" y="36.25" width="11" height="3.5" rx="1.75" fill="#243b53"/>'
+              '<circle cx="45" cy="17" r="8.5" fill="#f4845f" stroke="#243b53" stroke-width="3"/></svg>')
 FEED_LIMIT = 50
 NEW_DAYS = 3           # 처음 올라온 뒤 이 기간 동안 "NEW"로 표시
 WEEK_DAYS = 7
@@ -80,6 +94,36 @@ def seo_head(url, path, title, description, kind="website"):
                 f'<link rel="alternate" type="application/rss+xml" title="{SITE_NAME} 새 공고" '
                 f'href="{esc(url)}/rss.xml">'] + tags
     return "\n".join(tags)
+
+
+def structured_data(url):
+    """홈 화면용 구조화 데이터. 구글 검색 결과의 사이트 이름과 로고에 쓰인다."""
+    if not url:
+        return ""
+    data = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "WebSite", "@id": f"{url}/#website", "url": f"{url}/", "name": SITE_NAME,
+             "alternateName": SITE_ALTERNATE_NAMES, "description": SITE_DESCRIPTION, "inLanguage": "ko-KR",
+             "publisher": {"@id": f"{url}/#organization"}},
+            {"@type": "Organization", "@id": f"{url}/#organization", "name": SITE_NAME, "url": f"{url}/",
+             "logo": {"@type": "ImageObject", "url": f"{url}/icon-512.png", "width": 512, "height": 512}},
+        ],
+    }
+    body = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+    return f'<script type="application/ld+json">{body}</script>'
+
+
+def web_manifest():
+    """홈 화면에 추가할 때 쓰는 앱 정보."""
+    return json.dumps({
+        "name": SITE_NAME, "short_name": SITE_NAME, "description": SITE_DESCRIPTION, "lang": "ko",
+        "start_url": "./", "scope": "./", "display": "standalone",
+        "background_color": "#ffffff", "theme_color": THEME_COLOR,
+        "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+                  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+                  {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
+    }, ensure_ascii=False, indent=2) + "\n"
 
 
 def deadline_text(row):
@@ -152,14 +196,18 @@ def page(title, description, body, base="./", verification="", page_id="", head=
 {verify}
 {head}
 <title>{esc(title)}</title>
-<link rel="icon" type="image/png" href="{base}favicon.png">
+<meta name="theme-color" content="{THEME_COLOR}">
+<link rel="icon" href="{base}favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="{base}favicon.svg">
+<link rel="apple-touch-icon" href="{base}apple-touch-icon.png">
+<link rel="manifest" href="{base}site.webmanifest">
 <link rel="stylesheet" href="{base}site.css?v={version}">
 <script defer src="{base}site.js?v={version}"></script>
 </head>
 <body data-page="{page_id}" data-base="{base}">
 <a class="skip" href="#main">본문으로 이동</a>
 <header class="site-header"><div class="frame header-inner">
-<a class="brand" href="{base}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> {SITE_NAME}</a>
+<a class="brand" href="{base}">{BRAND_MARK}<span>{SITE_NAME}</span></a>
 <nav class="site-nav" aria-label="주 메뉴"><a href="{base}weekly/">이번 주 마감</a><a href="{base}?saved=1">찜한 공고</a></nav>
 </div></header>
 {body}
@@ -563,10 +611,12 @@ def build(demo=False):
     staging = ROOT / (dest.name + ".tmp")
     shutil.rmtree(staging, ignore_errors=True)
     staging.mkdir()
-    for filename in ("site.css", "site.js", "favicon.png", "og-image.png"):
+    for filename in STATIC_FILES:
         shutil.copyfile(APP / filename, staging / filename)
+    write(staging / "site.webmanifest", web_manifest())
     home_head = noindex if demo else "\n".join(
-        filter(None, [verification_meta(os.environ), seo_head(url, "", HOME_TITLE, SITE_DESCRIPTION)]))
+        filter(None, [verification_meta(os.environ), seo_head(url, "", HOME_TITLE, SITE_DESCRIPTION),
+                      structured_data(url)]))
     settings = read_json(DATA / "site.json")
     report = settings.get("report_url", "")
     if report and not re.fullmatch(r"https://[^\s\"'<>]+", report):

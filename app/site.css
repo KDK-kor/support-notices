@@ -34,9 +34,7 @@ input, select, button { font: inherit; color: inherit; }
 .header-inner { display: flex; align-items: center; min-height: 4rem; }
 .brand { display: inline-flex; gap: .65rem; align-items: center; font-size: 1.125rem; font-weight: 800; letter-spacing: -.035em; }
 .brand:hover { text-decoration: none; }
-.brand-mark { width: 1.65rem; aspect-ratio: 1; border-radius: 5px; background: var(--accent); display: grid; align-content: center; gap: 3px; padding: 0 .36rem; }
-.brand-mark i { display: block; height: 1px; background: white; }
-.brand-mark i:last-child { width: 65%; }
+.brand-mark { width: 1.9rem; height: 1.9rem; flex: none; display: block; }
 
 /* 홈: 제목과 필터 */
 .content { padding-block: 1.6rem 4rem; }
