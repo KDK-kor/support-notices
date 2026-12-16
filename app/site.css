@@ -71,8 +71,16 @@ input::placeholder { color: #66727d; opacity: 1; }
 .feed-ad { min-height: 100px; }
 .notice-card { position: relative; display: flex; flex-direction: column; gap: .45rem; padding: 1.1rem 1.15rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: white; transition: box-shadow .15s, border-color .15s; }
 .notice-card:hover { border-color: #c5d0da; box-shadow: 0 4px 14px rgba(25, 36, 48, .08); }
-.notice-card.closed { background: var(--panel); }
+/* 지난 공고: 흐리게, 제목에 가로줄 */
+.notice-card.closed { background: var(--panel); opacity: .62; }
+.notice-card.closed:hover { opacity: .85; }
 .notice-card.closed h3 { color: var(--muted); }
+.notice-card.closed .card-link { text-decoration: line-through; text-decoration-thickness: 1px; }
+.notice-card.closed .new-tag { display: none; }
+.past { margin-top: 2.4rem; }
+.past h2 { font-size: 1.05rem; margin-bottom: .3rem; }
+.past h2 span { color: var(--muted); font-size: .92rem; font-weight: 650; }
+.past > p { margin-bottom: .9rem; color: var(--muted); font-size: .88rem; }
 .card-top { display: flex; align-items: center; gap: .5rem; }
 .card-field { flex: 1; min-width: 0; color: var(--muted); font-size: .8rem; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .badge { flex: none; font-size: .82rem; font-weight: 800; color: var(--accent); }
@@ -83,6 +91,7 @@ input::placeholder { color: #66727d; opacity: 1; }
 .card-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
 .card-link:hover { text-decoration: none; }
 .notice-card:hover .card-link { text-decoration: underline; text-underline-offset: .2em; }
+.notice-card.closed:hover .card-link { text-decoration: line-through; }
 .card-meta { color: var(--muted); font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card-foot { margin-top: auto; padding-top: .55rem; border-top: 1px solid var(--line); display: flex; gap: .4rem .8rem; flex-wrap: wrap; font-size: .84rem; }
 .card-deadline { font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -133,6 +142,8 @@ input::placeholder { color: #66727d; opacity: 1; }
 .site-nav { margin-left: auto; display: flex; gap: .3rem; }
 .site-nav a { padding: .45rem .75rem; border-radius: 999px; font-size: .9rem; font-weight: 700; color: var(--ink); }
 .site-nav a:hover { background: var(--panel); text-decoration: none; }
+.install-app { margin-left: .2rem; padding: .45rem .8rem; border: 0; border-radius: 999px; background: var(--accent); color: white; font: inherit; font-size: .88rem; font-weight: 750; cursor: pointer; }
+.install-app:hover { background: #162c42; }
 
 /* NEW 표시와 찜 버튼. 찜 버튼은 카드 전체 링크 위에 올라와야 눌린다. */
 .new-tag { flex: none; padding: .05rem .4rem; border-radius: 6px; background: var(--urgent); color: white; font-size: .68rem; font-weight: 800; letter-spacing: .04em; }
@@ -192,5 +203,6 @@ input::placeholder { color: #66727d; opacity: 1; }
   .facts > div { grid-template-columns: 1fr; }
   .detail-action { display: grid; }
   .site-nav a { padding: .4rem .55rem; font-size: .84rem; }
+  .install-app { padding: .4rem .6rem; font-size: .82rem; }
   .brand { font-size: 1rem; }
 }

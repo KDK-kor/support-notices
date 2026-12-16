@@ -300,6 +300,8 @@ function home() {
         .join(" ").normalize("NFC").toLowerCase();
       return terms.every(term => searchable.includes(term)) &&
         (!field || row.fields.split("|").includes(field)) &&
+        // 홈에는 지난 공고를 보여 주지 않는다. 지난 공고는 분야·지역 페이지 아래에만 흐리게 보인다.
+        statusFor(row, now) !== "closed" &&
         matchesRegion(row, region.value) && matchesState(row, state.value, now) &&
         (!pressed(urgent) || isUrgent(row, now)) && (!pressed(savedOnly) || saved.has(row.id));
     }).sort((a, b) => {
@@ -319,7 +321,7 @@ function home() {
       : emptyState("조건에 맞는 공고가 없어요", "검색어나 조건을 바꾸거나 전체 공고를 확인해 보세요.", "전체 공고 보기", () => {
         form.reset();
         clearToggles();
-        state.value = "";
+        state.value = "active";
         render();
         byId("results-title").setAttribute("tabindex", "-1");
         byId("results-title").focus();
@@ -345,15 +347,27 @@ function home() {
 }
 
 // 분야·지역 모아보기: 빌드할 때 넣은 카드를 지금 시각 기준으로 다시 그린다(마감된 공고는 뺀다).
+// 분야·지역 모아보기: 신청 가능한 공고는 위에, 마감된 공고는 아래 "지난 공고"에 흐리게 보여 준다.
+// 빌드한 뒤 마감 시각이 지난 공고도 지금 시각 기준으로 아래로 옮긴다.
 function listPage() {
   const records = read("notices");
   const draw = feed(byId("results"), startAds());
+  const past = byId("past");
+  const pastResults = byId("past-results");
   observeClock(records, () => {
     const now = Date.now();
     const rows = records.filter(row => matchesState(row, "active", now)).sort(byDeadline);
+    const closed = records.filter(row => statusFor(row, now) === "closed")
+      .sort((a, b) => b.end.localeCompare(a.end));
     byId("open-count").textContent = rows.length + "건";
     byId("result-count").textContent = rows.length + "건";
-    draw(rows, now, emptyState("지금 신청할 수 있는 공고가 없어요", "다른 분야나 지역을 둘러보세요."));
+    draw(rows, now, emptyState("지금 신청할 수 있는 공고가 없어요",
+      "아래 지난 공고를 참고하거나 다른 분야·지역을 둘러보세요."));
+    if (past) {
+      past.hidden = !closed.length;
+      byId("past-count").textContent = closed.length + "건";
+      pastResults.replaceChildren(...closed.map(row => card(row, now)));
+    }
   });
 }
 
@@ -433,6 +447,31 @@ function observeClock(records, render) {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
   refresh();
 }
+
+// 앱처럼 설치하기: 오프라인용 서비스 워커를 등록하고, 브라우저가 설치를 허용하면 "앱 설치" 버튼을 보여 준다.
+function installable() {
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    navigator.serviceWorker.register(siteBase() + "sw.js").catch(() => {});
+  }
+  const button = byId("install-app");
+  if (!button) return;
+  let prompt = null;
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    prompt = event;
+    button.hidden = false;
+  });
+  button.addEventListener("click", async () => {
+    if (!prompt) return;
+    prompt.prompt();
+    await prompt.userChoice.catch(() => null);
+    prompt = null;
+    button.hidden = true;
+  });
+  window.addEventListener("appinstalled", () => { button.hidden = true; });
+}
+
+if (typeof module === "undefined") installable();
 
 if (typeof module !== "undefined") {
   module.exports = {

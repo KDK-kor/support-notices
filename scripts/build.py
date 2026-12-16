@@ -35,6 +35,9 @@ BRAND_MARK = ('<svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" fo
               '<rect x="20" y="36.25" width="11" height="3.5" rx="1.75" fill="#243b53"/>'
               '<circle cx="45" cy="17" r="8.5" fill="#f4845f" stroke="#243b53" stroke-width="3"/></svg>')
 FEED_LIMIT = 50
+# 분야·지역 페이지 아래에 흐리게 보여 줄 지난 공고: 마감 뒤 이 기간 안, 최근 마감순으로 최대 이 건수.
+CLOSED_DAYS = 60
+CLOSED_LIMIT = 24
 NEW_DAYS = 3           # 처음 올라온 뒤 이 기간 동안 "NEW"로 표시
 WEEK_DAYS = 7
 FIELD_SLUGS = {
@@ -117,13 +120,57 @@ def structured_data(url):
 def web_manifest():
     """홈 화면에 추가할 때 쓰는 앱 정보."""
     return json.dumps({
-        "name": SITE_NAME, "short_name": SITE_NAME, "description": SITE_DESCRIPTION, "lang": "ko",
-        "start_url": "./", "scope": "./", "display": "standalone",
+        "id": "./", "name": SITE_NAME, "short_name": SITE_NAME, "description": SITE_DESCRIPTION, "lang": "ko",
+        "start_url": "./", "scope": "./", "display": "standalone", "categories": ["productivity", "business"],
+        "shortcuts": [{"name": "이번 주 마감", "url": "weekly/"}, {"name": "찜한 공고", "url": "./?saved=1"}],
         "background_color": "#ffffff", "theme_color": THEME_COLOR,
         "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
                   {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
                   {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
     }, ensure_ascii=False, indent=2) + "\n"
+
+
+def service_worker(version):
+    """오프라인에서도 마지막으로 본 화면이 열리게 하는 서비스 워커.
+    페이지는 늘 새로 받아 오고(실패하면 저장본), CSS·JS·아이콘은 저장본을 먼저 쓴다.
+    광고 등 다른 사이트 요청은 건드리지 않는다."""
+    return f"""const CACHE = "bokji-{version}";
+const CORE = ["./", "site.css?v={version}", "site.js?v={version}", "favicon.svg", "icon-192.png", "site.webmanifest"];
+
+self.addEventListener("install", event => {{
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
+}});
+
+self.addEventListener("activate", event => {{
+  event.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(key => key.startsWith("bokji-") && key !== CACHE).map(key => caches.delete(key))))
+    .then(() => self.clients.claim()));
+}});
+
+self.addEventListener("fetch", event => {{
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.origin !== self.location.origin) return;
+  if (request.mode === "navigate") {{
+    event.respondWith(fetch(request).then(response => {{
+      if (response.ok) {{
+        const copy = response.clone();
+        caches.open(CACHE).then(cache => cache.put(request, copy));
+      }}
+      return response;
+    }}).catch(() => caches.match(request, {{ ignoreSearch: true }})
+      .then(saved => saved || caches.match(new URL("./", self.registration.scope).href))));
+    return;
+  }}
+  event.respondWith(caches.match(request).then(saved => saved || fetch(request).then(response => {{
+    if (response.ok && /[.](css|js|png|svg|ico|webmanifest)$/.test(url.pathname)) {{
+      const copy = response.clone();
+      caches.open(CACHE).then(cache => cache.put(request, copy));
+    }}
+    return response;
+  }})));
+}});
+"""
 
 
 def deadline_text(row):
@@ -208,7 +255,7 @@ def page(title, description, body, base="./", verification="", page_id="", head=
 <a class="skip" href="#main">본문으로 이동</a>
 <header class="site-header"><div class="frame header-inner">
 <a class="brand" href="{base}">{BRAND_MARK}<span>{SITE_NAME}</span></a>
-<nav class="site-nav" aria-label="주 메뉴"><a href="{base}weekly/">이번 주 마감</a><a href="{base}?saved=1">찜한 공고</a></nav>
+<nav class="site-nav" aria-label="주 메뉴"><a href="{base}weekly/">이번 주 마감</a><a href="{base}?saved=1">찜한 공고</a><button type="button" id="install-app" class="install-app" hidden>앱 설치</button></nav>
 </div></header>
 {body}
 <footer class="site-footer"><div class="frame"><strong>{SITE_NAME}</strong><p>신청과 문의는 각 주최 기관의 공식 공고를 확인해 주세요.</p>{report_link}</div></footer>
@@ -298,13 +345,25 @@ def in_region(row, region):
     return region in regions or (region == "전북" and "군산" in regions)
 
 
+def recently_closed(row, now):
+    return (status_for(row, now) == "closed"
+            and (now.astimezone(KST).date() - date.fromisoformat(row["end"][:10])).days <= CLOSED_DAYS)
+
+
 def landing_groups(rows, now):
-    """신청 가능한 공고가 1건 이상인 분야·지역만 페이지를 만든다(빈 페이지는 검색에도 광고 심사에도 해롭다)."""
-    active = [row for row in rows if is_active(row, now)]
-    fields = {name: [row for row in active if name in row["fields"].split("|")] for name in FIELD_SLUGS}
-    regions = {name: [row for row in active if in_region(row, name)] for name in REGION_SLUGS}
+    """분야·지역별 공고(신청 가능 + 최근 마감). 공고가 1건이라도 있는 분야·지역만 페이지를 만든다.
+    모든 공고가 마감돼도 페이지는 남겨 두어 검색엔진에 올라간 주소가 사라지지 않게 한다."""
+    shown = [row for row in rows if is_active(row, now) or recently_closed(row, now)]
+    fields = {name: [row for row in shown if name in row["fields"].split("|")] for name in FIELD_SLUGS}
+    regions = {name: [row for row in shown if in_region(row, name)] for name in REGION_SLUGS}
     return ({name: found for name, found in fields.items() if found},
             {name: found for name, found in regions.items() if found})
+
+
+def active_only(groups, now):
+    """모아보기 링크에는 지금 신청할 수 있는 공고 수를 보여 주고, 0건인 곳은 뺀다."""
+    counted = {name: [row for row in found if is_active(row, now)] for name, found in groups.items()}
+    return {name: found for name, found in counted.items() if found}
 
 
 def browse_html(fields, regions, base, current=""):
@@ -333,7 +392,11 @@ def landing(kind, name, rows, now, ads, browse):
         heading = f"{name} 지원사업·공모사업"
         lead = (f"{name}의 복지기관·비영리단체가 신청할 수 있는 지원사업·공모사업을 마감 임박순으로 모았어요. "
                 f'전국 대상 공고는 <a href="../nationwide/">전국 모아보기</a>에서 볼 수 있어요.')
-    ordered = by_deadline(rows)
+    ordered = by_deadline([row for row in rows if is_active(row, now)])
+    past = sorted((row for row in rows if not is_active(row, now)),
+                  key=lambda row: row["end"], reverse=True)[:CLOSED_LIMIT]
+    cards = (static_cards(ordered, now, "../../") if ordered else
+             '<p class="empty-note">지금 신청할 수 있는 공고가 없어요. 아래 지난 공고를 참고해 다음 공모를 준비해 보세요.</p>')
     return heading, lead, f"""
 <main id="main" class="frame content">
 <p class="crumbs"><a href="../../">전체 공고</a> › {"분야" if kind == "field" else "지역"}</p>
@@ -343,11 +406,16 @@ def landing(kind, name, rows, now, ads, browse):
 </div>
 <section class="results" aria-labelledby="results-title">
 <h2 id="results-title" class="result-count">공고 <span id="result-count">{len(ordered)}건</span></h2>
-<div id="results">{static_cards(ordered, now, "../../")}</div>
+<div id="results">{cards}</div>
+</section>
+<section class="past" id="past" aria-labelledby="past-title"{"" if past else " hidden"}>
+<h2 id="past-title">지난 공고 <span id="past-count">{len(past)}건</span></h2>
+<p>접수가 끝난 공고예요. 해마다 비슷한 시기에 다시 열리는 공모가 많으니 다음 준비에 참고하세요.</p>
+<div id="past-results" class="result-chunk">{"".join(card_html(row, now, "../../") for row in past)}</div>
 </section>
 {browse}
 </main>
-{json_script("notices", ordered)}
+{json_script("notices", ordered + past)}
 {json_script("ads", ads)}
 """
 
@@ -483,8 +551,7 @@ def home(rows, ads, demo, now, browse, report):
     status_options = (
         '<option value="active" selected>신청 가능</option>'
         '<option value="open">접수 중</option><option value="soon">접수 예정</option>'
-        '<option value="closed">마감</option><option value="unknown">마감일 확인</option>'
-        '<option value="">전체 상태</option>'
+        '<option value="unknown">마감일 확인</option>'
     )
     topics = '<button type="button" class="topic" data-field="" aria-pressed="true">전체</button>' + "".join(
         f'<button type="button" class="topic" data-field="{esc(item)}" aria-pressed="false">{esc(item)}</button>'
@@ -517,7 +584,7 @@ def home(rows, ads, demo, now, browse, report):
 {report_box(report)}
 {browse}
 </main>
-{json_script("notices", rows)}
+{json_script("notices", [row for row in rows if is_active(row, now)])}
 {json_script("ads", ads)}
 """
 
@@ -614,6 +681,7 @@ def build(demo=False):
     for filename in STATIC_FILES:
         shutil.copyfile(APP / filename, staging / filename)
     write(staging / "site.webmanifest", web_manifest())
+    write(staging / "sw.js", service_worker(asset_version()))
     home_head = noindex if demo else "\n".join(
         filter(None, [verification_meta(os.environ), seo_head(url, "", HOME_TITLE, SITE_DESCRIPTION),
                       structured_data(url)]))
@@ -625,7 +693,7 @@ def build(demo=False):
     pages = ["weekly/"]
     write(staging / "index.html", page(
         HOME_TITLE, SITE_DESCRIPTION,
-        home(rows, ads, demo, now, browse_html(fields, regions, ""), report),
+        home(rows, ads, demo, now, browse_html(active_only(fields, now), active_only(regions, now), ""), report),
         verification=verify, page_id="home", head=home_head, report=report,
     ))
     for kind, groups, slugs in (("field", fields, FIELD_SLUGS), ("region", regions, REGION_SLUGS)):
@@ -633,7 +701,7 @@ def build(demo=False):
             path = f"{kind}/{slugs[name]}/"
             pages.append(path)
             heading, lead, body = landing(kind, name, found, now, ads,
-                                          browse_html(fields, regions, "../../", current=name))
+                                          browse_html(active_only(fields, now), active_only(regions, now), "../../", current=name))
             title = f"{heading} | {SITE_NAME}"
             description = re.sub(r"<[^>]+>", "", lead)
             head = noindex if demo else seo_head(url, path, title, description)

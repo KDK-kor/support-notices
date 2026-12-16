@@ -1,3 +1,4 @@
+import json
 import sys
 import unittest
 from datetime import datetime
@@ -6,7 +7,7 @@ from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from build import (browse_html, calendar_links, ics, is_new, landing_groups, sitemap_xml,
+from build import (active_only, browse_html, landing, service_worker, web_manifest, calendar_links, ics, is_new, landing_groups, sitemap_xml,
                    status_for, weekly_groups, weekly_text)
 from catalog import KST
 
@@ -33,15 +34,28 @@ class PagesTest(unittest.TestCase):
         self.assertTrue(is_new(notice(1, added="2026-12-13"), NOW))
         self.assertFalse(is_new(notice(1, added="2026-12-12"), NOW))
 
-    def test_landing_pages_only_for_open_groups(self):
-        rows = [notice(1), notice(2, fields="아동", regions="군산"), notice(3, fields="장애인", end="2026-12-01")]
+    def test_landing_pages_keep_recent_closed_notices(self):
+        rows = [notice(1), notice(2, fields="아동", regions="군산"),
+                notice(3, fields="장애인", end="2026-12-01"),     # 최근 마감: 페이지는 남김
+                notice(4, fields="다문화", end="2026-09-01")]     # 오래전 마감: 페이지 없음
         fields, regions = landing_groups(rows, NOW)
-        self.assertEqual(set(fields), {"노인", "아동"})
+        self.assertEqual(set(fields), {"노인", "아동", "장애인"})
         self.assertEqual(set(regions), {"서울", "전북"})  # 군산 공고는 전북 페이지에
-        chips = browse_html(fields, regions, "../../", current="노인")
+        self.assertEqual(set(active_only(fields, NOW)), {"노인", "아동"})
+        chips = browse_html(active_only(fields, NOW), active_only(regions, NOW), "../../", current="노인")
         self.assertIn('href="../../field/elderly/"', chips)
         self.assertIn('aria-current=\'page\'', chips)
         self.assertIn('href="../../region/jeonbuk/"', chips)
+        self.assertNotIn("field/disability/", chips)  # 신청 가능 0건이면 링크에서 뺌
+
+    def test_landing_page_shows_closed_below(self):
+        rows = [notice(1, title="열린 공고"), notice(2, end="2026-12-01", title="지난 공고")]
+        _, _, body = landing("field", "노인", rows, NOW, None, "")
+        self.assertLess(body.index("열린 공고"), body.index('id="past"'))
+        self.assertIn('notice-card closed', body)
+        self.assertIn('지난 공고 <span id="past-count">1건</span>', body)
+        _, _, only_open = landing("field", "노인", rows[:1], NOW, None, "")
+        self.assertIn('id="past" aria-labelledby="past-title" hidden', only_open)
 
     def test_sitemap_lists_collection_pages(self):
         xml = sitemap_xml("https://example.org", [notice(1)], "2026-12-15", ["field/elderly/", "weekly/"])
@@ -76,6 +90,15 @@ class PagesTest(unittest.TestCase):
         text = weekly_text(rows, NOW, "https://example.org")
         self.assertIn("■ 이번 주 마감", text)
         self.assertIn("https://example.org/notices/csv-0000000000000003/", text)
+
+    def test_installable_app_files(self):
+        manifest = json.loads(web_manifest())
+        self.assertEqual(manifest["display"], "standalone")
+        self.assertEqual(manifest["start_url"], "./")
+        self.assertTrue(any(icon.get("purpose") == "maskable" for icon in manifest["icons"]))
+        worker = service_worker("abc123")
+        self.assertIn('"site.css?v=abc123"', worker)
+        self.assertIn("url.origin !== self.location.origin", worker)  # 광고 등 다른 사이트 요청은 건드리지 않음
 
 
 if __name__ == "__main__":
