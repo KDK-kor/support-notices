@@ -217,8 +217,12 @@ def sitemap_xml(url, rows, today, pages=()):
             f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n')
 
 
-def robots_txt(url):
-    lines = ["User-agent: *", "Allow: /"]
+def robots_txt(url, daum=""):
+    lines = []
+    # 다음 웹마스터도구 소유 확인 줄(data/site.json의 daum_webmaster). 형식이 맞을 때만 넣는다.
+    if re.fullmatch(r"#DaumWebMasterTool:[0-9a-f]{64}:[A-Za-z0-9+/=]{8,64}", daum):
+        lines.append(daum)
+    lines += ["User-agent: *", "Allow: /"]
     if url:
         lines.append(f"Sitemap: {url}/sitemap.xml")
     return "\n".join(lines) + "\n"
@@ -859,7 +863,7 @@ def build(demo=False):
         '<p>주소를 다시 확인하거나 사이트 홈에서 공고를 검색해 주세요.</p></main>', base=error_base,
         head=noindex))
     if not demo:
-        write(staging / "robots.txt", robots_txt(url))
+        write(staging / "robots.txt", robots_txt(url, settings.get("daum_webmaster", "")))
     if url:
         write(staging / "sitemap.xml", sitemap_xml(url, rows + entries, now.date().isoformat(), pages))
         write(staging / "rss.xml", rss_xml(url, rows, now))

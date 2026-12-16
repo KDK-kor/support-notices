@@ -62,6 +62,9 @@ class SeoTest(unittest.TestCase):
                       sitemap)
         self.assertIn("Sitemap: https://example.org/sitemap.xml", robots_txt(self.URL))
         self.assertNotIn("Sitemap", robots_txt(""))
+        daum = "#DaumWebMasterTool:" + "a" * 64 + ":NL+/hHI9BCi+CkEzk7qTug=="
+        self.assertTrue(robots_txt(self.URL, daum).startswith(daum + "\n"))
+        self.assertNotIn("Daum", robots_txt(self.URL, "#DaumWebMasterTool:x\nDisallow: /"))
 
     def test_structured_data_names_site_and_logo(self):
         tag = structured_data(self.URL)
