@@ -1,8 +1,22 @@
 """실무 가이드 글. /guide/ 목록과 /guide/<slug>/ 글 페이지를 만든다.
 
 글은 운영자가 직접 쓴 일반 안내다. 특정 공고의 기준을 옮기지 않고, 공고마다 다르다는 점을 함께 적는다.
+
+기본 글 6편은 아래 GUIDES에 있고, 매일 더하는 글은 content/guides/YYYY-MM-DD-<slug>.html 파일이다.
+파일 맨 위 --- 사이에 title, summary, date, category를 적고 그 아래에 본문 HTML을 쓴다.
+date가 오늘(한국 시간) 이후인 글은 그날이 될 때까지 싣지 않는다.
 """
 import html
+import re
+from datetime import date
+from pathlib import Path
+
+POSTS_DIR = Path(__file__).resolve().parents[1] / "content" / "guides"
+CATEGORIES = ("신청 준비", "사업계획서", "예산·정산", "선정 뒤 운영", "기관 운영", "제도·용어", "분야별 팁")
+ALLOWED_TAGS = {"p", "h2", "h3", "ul", "ol", "li", "strong", "em", "a", "table", "thead", "tbody",
+                "tr", "th", "td", "blockquote", "br"}
+MIN_BODY = 1500
+RELATED = 5
 
 
 GUIDES = (
@@ -245,24 +259,121 @@ def title_of(guide, site_name):
     return guide["title"].replace("{site}", site_name)
 
 
-def index(site_name):
-    items = "".join(
-        f'<li class="guide-item"><a href="{guide["slug"]}/"><strong>{esc(title_of(guide, site_name))}</strong>'
-        f'<span>{esc(guide["summary"])}</span></a></li>'
-        for guide in GUIDES)
+def parse_post(text, name=""):
+    """--- 머리말 --- 과 본문 HTML로 된 글 파일을 읽는다. 형식이 틀리면 ValueError."""
+    text = text.lstrip("\ufeff").replace("\r\n", "\n")
+    match = re.match(r"---\n(.*?)\n---\n(.*)\Z", text, re.S)
+    if not match:
+        raise ValueError(f"{name}: 맨 위에 --- 로 감싼 머리말이 없어요")
+    post = {}
+    for line in match.group(1).splitlines():
+        if line.strip():
+            key, sep, value = line.partition(":")
+            if not sep:
+                raise ValueError(f"{name}: 머리말 줄 형식이 틀렸어요: {line}")
+            post[key.strip()] = value.strip()
+    post["body"] = match.group(2).strip() + "\n"
+    stem = Path(name).stem
+    post.setdefault("slug", stem[11:] if re.match(r"\d{4}-\d{2}-\d{2}-", stem) else stem)
+    return post
+
+
+def problems(post):
+    """글이 사이트에 실을 수 있는 모양인지 검사한다. 문제 목록을 돌려준다."""
+    found = []
+    for key in ("title", "summary", "date", "category"):
+        if not post.get(key):
+            found.append(f"{key}가 비었어요")
+    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", post.get("slug", "")):
+        found.append("slug는 영문 소문자·숫자·하이픈만 써요")
+    try:
+        date.fromisoformat(post.get("date", ""))
+    except ValueError:
+        found.append("date는 YYYY-MM-DD로 써요")
+    if post.get("category") and post["category"] not in CATEGORIES:
+        found.append(f"category는 {', '.join(CATEGORIES)} 중 하나예요")
+    body = post.get("body", "")
+    if len(re.sub(r"<[^>]+>", "", body)) < MIN_BODY:
+        found.append(f"본문이 {MIN_BODY}자보다 짧아요")
+    if "<h2>" not in body:
+        found.append("본문에 소제목(<h2>)이 없어요")
+    for tag, attrs in re.findall(r"<\s*/?\s*([a-zA-Z0-9]+)([^>]*)>", body):
+        if tag.lower() not in ALLOWED_TAGS:
+            found.append(f"쓸 수 없는 태그: {tag}")
+        elif attrs.strip() and not (tag.lower() == "a" and re.fullmatch(
+                r'\s*href="(https://[^"\s<>]+|\.\./(\.\./)?[a-z0-9/-]*)"\s*', attrs)):
+            found.append(f"쓸 수 없는 속성: <{tag}{attrs}>")
+    if "{site}" in post.get("title", "") + post.get("summary", ""):
+        found.append("제목·요약에는 {site}를 쓰지 않아요")
+    return found
+
+
+def load_posts(today, folder=POSTS_DIR):
+    """오늘까지 날짜가 된 글을 최신순으로. 틀린 글이 있으면 빌드를 멈춘다."""
+    posts, errors = [], []
+    fixed = {guide["slug"] for guide in GUIDES}
+    for path in sorted(Path(folder).glob("*.html")) if Path(folder).is_dir() else ():
+        try:
+            post = parse_post(path.read_text(encoding="utf-8"), path.name)
+        except ValueError as error:
+            errors.append(str(error))
+            continue
+        errors += [f"{path.name}: {text}" for text in problems(post)]
+        if post["slug"] in fixed or post["slug"] in {p["slug"] for p in posts}:
+            errors.append(f"{path.name}: slug {post['slug']}가 겹쳐요")
+        posts.append(post)
+    if errors:
+        raise ValueError("가이드 글 오류\n" + "\n".join(errors))
+    published = [post for post in posts if date.fromisoformat(post["date"]) <= today]
+    return sorted(published, key=lambda post: (post["date"], post["slug"]), reverse=True)
+
+
+def link_list(items, site_name, prefix):
+    return "".join(
+        f'<li class="guide-item"><a href="{prefix}{item["slug"]}/"><strong>{esc(title_of(item, site_name))}</strong>'
+        f'<span>{esc(item["summary"])}</span></a></li>'
+        for item in items)
+
+
+def index(site_name, posts=()):
+    recent = groups = ""
+    if posts:
+        groups = "".join(
+            f'<h3>{esc(name)}</h3><ul class="guide-list">{link_list(group, site_name, "")}</ul>'
+            for name in CATEGORIES
+            if (group := [post for post in posts if post["category"] == name]))
+        recent = f"""
+<h2>새로 올린 글</h2>
+<ul class="guide-list">{link_list(posts[:RELATED * 2], site_name, "")}</ul>"""
+        groups = f"""
+<h2>주제별로 보기</h2>
+{groups}"""
     return f"""
 <main id="main" class="frame content prose">
 <h1>실무 가이드</h1>
 <p class="lead">공모사업을 처음 맡은 복지기관·비영리단체 실무자를 위해 신청 준비부터 정산까지 정리했어요. 기준은 공고마다 다르니, 실제 신청할 때는 꼭 공고문을 함께 확인해 주세요.</p>
-<ul class="guide-list">{items}</ul>
+{recent}
+<h2>기본 가이드</h2>
+<ul class="guide-list">{link_list(GUIDES, site_name, "")}</ul>{groups}
 </main>
 """
 
 
-def article(guide, site_name):
+def related(guide, posts):
+    """같은 주제 글을 먼저, 모자라면 최근 글로 채운다."""
+    others = [post for post in posts if post["slug"] != guide["slug"]]
+    same = [post for post in others if post.get("category") and post["category"] == guide.get("category")]
+    rest = [post for post in others if post not in same]
+    return (same + rest)[:RELATED]
+
+
+def article(guide, site_name, posts=()):
     others = "".join(
         f'<li><a href="../{other["slug"]}/">{esc(title_of(other, site_name))}</a></li>'
         for other in GUIDES if other["slug"] != guide["slug"])
+    more = related(guide, posts)
+    more_html = (f'<h2>함께 읽으면 좋은 글</h2><ul>' + "".join(
+        f'<li><a href="../{post["slug"]}/">{esc(post["title"])}</a></li>' for post in more) + "</ul>") if more else ""
     return f"""
 <main id="main" class="frame content prose">
 <p class="crumbs"><a href="../">실무 가이드</a></p>
@@ -272,7 +383,8 @@ def article(guide, site_name):
 {fill(guide["body"], site_name)}
 <p class="note-box">이 글은 일반적인 안내예요. 신청 자격, 예산 기준, 정산 방법은 공고와 주최 기관마다 다르니 반드시 해당 공고문과 안내서를 따르세요.</p>
 </article>
-<h2>다른 가이드</h2>
+{more_html}
+<h2>기본 가이드</h2>
 <ul>{others}</ul>
 </main>
 """

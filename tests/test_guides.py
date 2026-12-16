@@ -69,5 +69,74 @@ class GuidesTest(unittest.TestCase):
         self.assertNotIn("{site}", body)
 
 
+class GuidePostsTest(unittest.TestCase):
+    BODY = "<h2>소제목</h2>\n<p>" + "가" * 1600 + '</p>\n<p><a href="../budget/">예산</a> <a href="https://www.law.go.kr/">법령</a></p>\n'
+
+    def post_text(self, day="2026-12-17", category="신청 준비", body=None):
+        return (f"---\ntitle: 테스트 글\nsummary: 요약이에요.\ndate: {day}\ncategory: {category}\n---\n"
+                + (self.BODY if body is None else body))
+
+    def write_posts(self, folder, posts):
+        for name, text in posts.items():
+            (Path(folder) / name).write_text(text, encoding="utf-8")
+
+    def test_parse_takes_slug_from_file_name(self):
+        post = guides.parse_post(self.post_text(), "2026-12-17-test-post.html")
+        self.assertEqual(post["slug"], "test-post")
+        self.assertEqual(post["category"], "신청 준비")
+        self.assertEqual(guides.problems(post), [])
+
+    def test_problems_catch_unsafe_or_thin_posts(self):
+        cases = {
+            "<script>": '<h2>a</h2><script>alert(1)</script>' + "<p>" + "가" * 1600 + "</p>",
+            "onclick": '<h2>a</h2><p onclick="x">' + "가" * 1600 + "</p>",
+            "javascript": '<h2>a</h2><p><a href="javascript:x">' + "가" * 1600 + "</a></p>",
+            "short": "<h2>a</h2><p>짧아요</p>",
+            "no heading": "<p>" + "가" * 1600 + "</p>",
+        }
+        for label, body in cases.items():
+            post = guides.parse_post(self.post_text(body=body), "2026-12-17-x.html")
+            self.assertTrue(guides.problems(post), label)
+        bad_category = guides.parse_post(self.post_text(category="잡담"), "2026-12-17-x.html")
+        self.assertTrue(guides.problems(bad_category))
+
+    def test_future_posts_wait_and_newest_comes_first(self):
+        from datetime import date
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as folder:
+            self.write_posts(folder, {
+                "2026-12-15-old.html": self.post_text("2026-12-15"),
+                "2026-12-17-new.html": self.post_text("2026-12-17", "예산·정산"),
+                "2026-12-20-later.html": self.post_text("2026-12-20"),
+            })
+            posts = guides.load_posts(date(2026, 12, 17), folder)
+            self.assertEqual([post["slug"] for post in posts], ["new", "old"])
+            index = guides.index("복지공모 모아", posts)
+            self.assertIn('href="new/"', index)
+            self.assertNotIn('href="later/"', index)
+            self.assertIn("예산·정산", index)
+            page = guides.article(posts[1], "복지공모 모아", posts)
+            self.assertIn('href="../new/"', page)
+            self.assertIn('href="../budget/"', page)
+
+    def test_broken_or_duplicate_posts_stop_the_build(self):
+        from datetime import date
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as folder:
+            self.write_posts(folder, {"2026-12-17-budget.html": self.post_text()})
+            with self.assertRaises(ValueError):
+                guides.load_posts(date(2026, 12, 17), folder)
+        with TemporaryDirectory() as folder:
+            self.write_posts(folder, {"2026-12-17-x.html": "머리말 없음"})
+            with self.assertRaises(ValueError):
+                guides.load_posts(date(2026, 12, 17), folder)
+
+    def test_real_posts_are_valid(self):
+        from datetime import date
+        posts = guides.load_posts(date(9999, 12, 31))
+        for post in posts:
+            self.assertNotIn("{site}", guides.article(post, "복지공모 모아", posts))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -804,6 +804,8 @@ def build(demo=False):
     write(staging / "weekly" / "index.html", page(
         weekly_title, weekly_description, weekly(rows, now, url, ads), base="../", page_id="weekly",
         head=noindex if demo else seo_head(url, "weekly/", weekly_title, weekly_description), report=report))
+    # 매일 더하는 가이드 글(content/guides/). 형식이 틀린 글이 있으면 여기서 빌드가 멈춘다.
+    posts = guides.load_posts(now.astimezone(KST).date())
     # 소개·개인정보처리방침(광고 심사에 필요). 본문은 scripts/pages.py.
     for path, title, description, body in (
             ("about/", f"{SITE_NAME} 소개", "복지기관·비영리단체를 위한 지원사업·공모사업 모음 사이트 소개와 공고를 모으는 방법",
@@ -816,17 +818,17 @@ def build(demo=False):
             ("safety/", f"안전하게 이용하기 | {SITE_NAME}", "공모사업·보조금을 미끼로 한 사칭과 사기를 피하는 방법",
              info.safety(SITE_NAME, settings)),
             ("guide/", f"실무 가이드 | {SITE_NAME}", "복지기관·비영리단체 실무자를 위한 공모사업 신청·사업계획서·예산·정산 가이드",
-             guides.index(SITE_NAME))):
+             guides.index(SITE_NAME, posts))):
         pages.append(path)
         write(staging / path / "index.html", page(
             title, description, body, base="../", page_id="info",
             head=noindex if demo else seo_head(url, path, title, description), report=report))
-    for guide in guides.GUIDES:
+    for guide in (*guides.GUIDES, *posts):
         path = f'guide/{guide["slug"]}/'
         title = f"{guides.title_of(guide, SITE_NAME)} | {SITE_NAME}"
         pages.append(path)
         write(staging / path / "index.html", page(
-            title, guide["summary"], guides.article(guide, SITE_NAME), base="../../", page_id="info",
+            title, guide["summary"], guides.article(guide, SITE_NAME, posts), base="../../", page_id="info",
             head=noindex if demo else seo_head(url, path, title, guide["summary"], "article"), report=report))
     for row in rows:
         reviewed = (row["ad_reviewed"] == "yes"
