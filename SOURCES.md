@@ -134,3 +134,16 @@ e나라도움(gosims.go.kr)은 로그인 전용 신청 시스템이라 출처로
 | `seoul` | 사용 | 링크가 `#view/번호`라 `nttNo=번호`로 바꿈. 상세 페이지의 "공고마감일자"·"신청기간" 확인 |
 | `jeonnam-gwangju` | 제외 | 2026-06-30 뒤로 RSS가 갱신되지 않음(통합특별시 출범) |
 | `gangwon` | 제외 | RSS 항목이 0건 |
+
+# 공모전 (2026-12-16)
+
+공모전은 `data/contests.csv`에 적습니다. 아래는 새 공모전을 찾는 데만 쓰고, 등록할 때는 주최 측 안내를 열어 확인한 뒤 그 주소를 답니다.
+
+| 사이트 | 특징 | robots.txt |
+| --- | --- | --- |
+| [모두의 광장(소통24) 공모전 공고](https://modu.go.kr/front/epilogue/epilogueNewListPage.do?pagetype=bbs&menu_id=527) | 정부·지자체·공공기관 공모전. 주최 기관이 직접 올리므로 다른 원문이 없으면 이 주소를 출처로 쓸 수 있음. 평가단·조사원 모집이 섞여 있음 | 공모전 화면 허용 |
+| [위비티](https://www.wevity.com/?c=find&s=1&gub=1) | 분야 17개. 상세 화면에 주최 측 누리집 주소가 있음. 광고·대외활동이 섞여 있음 | 허용 |
+| [콘테스트코리아](https://www.contestkorea.com/sub/list.php?int_gbn=1) | 대회까지 포함해 2,100여 건 | 허용 |
+| [씽굿](https://www.thinkcontest.com/thinkgood/user/contest/index.do) | 목록이 스크립트로 그려져 브라우저로 확인 | 허용 |
+
+열지 않는 곳: 요즘것들(allforyoung.com)은 robots.txt가 ClaudeBot을 막습니다. 링커리어(linkareer.com)와 올콘(all-con.co.kr)은 허용하지만 아직 살펴보지 않았습니다. 주최 측 안내가 인스타그램·네이버 블로그·네이버 카페에만 있으면 robots.txt가 막고 있어 확인할 수 없으므로 등록하지 않습니다.

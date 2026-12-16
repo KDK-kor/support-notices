@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { statusFor, deadline, matchesRegion, matchesState, feedAdsVisible, daysLeft, isUrgent, isNew, deadlineLabel } = require("../app/site.js");
+const { statusFor, deadline, matchesRegion, matchesState, feedAdsVisible, daysLeft, isUrgent, isNew, deadlineLabel, matchesAudience } = require("../app/site.js");
 
 test("신청 가능은 마감일을 모르는 공고까지 포함하고 마감된 공고는 뺀다", () => {
   const now = Date.parse("2026-12-15T01:00:00Z");
@@ -58,4 +58,18 @@ test("NEW는 사이트에 처음 올라온 지 3일 안의 공고다", () => {
   assert.equal(isNew({ added_on: "2026-12-12" }, now), false);
   assert.equal(isNew({ checked_on: "2026-12-15" }, now), true);
   assert.equal(isNew({}, now), false);
+});
+
+test("참가 대상을 고르면 누구나 참가하는 공모전도 함께 보인다", () => {
+  assert.equal(matchesAudience({ audience: "누구나" }, "어린이"), true);
+  assert.equal(matchesAudience({ audience: "청소년|성인" }, "청소년"), true);
+  assert.equal(matchesAudience({ audience: "대학생" }, "어린이"), false);
+  assert.equal(matchesAudience({ audience: "" }, ""), true);
+  assert.equal(matchesAudience({ audience: "" }, "성인"), false);
+});
+
+test("시작일을 모르는 공모전도 마감 전이면 접수 중이다", () => {
+  const now = Date.parse("2026-12-16T01:00:00Z");
+  assert.equal(statusFor({ path: "contests", start: "", end: "2026-12-30" }, now), "open");
+  assert.equal(statusFor({ start: "", end: "2026-12-30" }, now), "unknown");
 });

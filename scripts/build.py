@@ -11,6 +11,7 @@ from email.utils import format_datetime
 from pathlib import Path
 from urllib.parse import urlencode
 
+import contests
 import pages as info
 from catalog import KST, REGIONS, ROOT, TOPICS, merge_rows, normalize, notice_key, read_csv, read_json
 
@@ -123,7 +124,8 @@ def web_manifest():
     return json.dumps({
         "id": "./", "name": SITE_NAME, "short_name": SITE_NAME, "description": SITE_DESCRIPTION, "lang": "ko",
         "start_url": "./", "scope": "./", "display": "standalone", "categories": ["productivity", "business"],
-        "shortcuts": [{"name": "이번 주 마감", "url": "weekly/"}, {"name": "찜한 공고", "url": "./?saved=1"}],
+        "shortcuts": [{"name": "이번 주 마감", "url": "weekly/"}, {"name": "공모전", "url": "contests/"},
+                      {"name": "찜한 공고", "url": "./?saved=1"}],
         "background_color": "#ffffff", "theme_color": THEME_COLOR,
         "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
                   {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
@@ -206,9 +208,9 @@ def rss_xml(url, rows, now):
 
 
 def sitemap_xml(url, rows, today, pages=()):
-    """홈, 모아보기 페이지(pages: 사이트 안 경로), 공고 상세 주소."""
+    """홈, 모아보기 페이지(pages: 사이트 안 경로), 공고·공모전 상세 주소."""
     entries = [(f"{url}/", today)] + [(f"{url}/{path}", today) for path in pages] + [
-        (f'{url}/notices/{row["id"]}/', row["checked_on"]) for row in rows]
+        (f'{url}/{row.get("path", "notices")}/{row["id"]}/', row["checked_on"]) for row in rows]
     body = "".join(f"<url><loc>{esc(loc)}</loc><lastmod>{day}</lastmod></url>" for loc, day in entries)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n')
@@ -256,7 +258,7 @@ def page(title, description, body, base="./", verification="", page_id="", head=
 <a class="skip" href="#main">본문으로 이동</a>
 <header class="site-header"><div class="frame header-inner">
 <a class="brand" href="{base}">{BRAND_MARK}<span>{SITE_NAME}</span></a>
-<nav class="site-nav" aria-label="주 메뉴"><a href="{base}weekly/">이번 주 마감</a><a href="{base}?saved=1">찜한 공고</a><button type="button" id="install-app" class="install-app" hidden>앱 설치</button></nav>
+<nav class="site-nav" aria-label="주 메뉴"><a href="{base}weekly/">이번 주 마감</a><a href="{base}contests/">공모전</a><a href="{base}?saved=1">찜한 공고</a><button type="button" id="install-app" class="install-app" hidden>앱 설치</button></nav>
 </div></header>
 {body}
 <footer class="site-footer"><div class="frame"><strong>{SITE_NAME}</strong><p>신청과 문의는 각 주최 기관의 공식 공고를 확인해 주세요.</p>{report_link}<nav class="footer-nav" aria-label="사이트 안내"><a href="{base}about/">소개</a><a href="{base}privacy/"><strong>개인정보처리방침</strong></a></nav></div></footer>
@@ -280,7 +282,8 @@ def status_for(row, now):
     if now > kst_time(row["end"], end=True):
         return "closed"
     if not row["start"]:
-        return "unknown"
+        # 공모전은 접수 중인 것을 확인하고 올리므로 시작일을 몰라도 접수 중으로 본다.
+        return "open" if row.get("path") == "contests" else "unknown"
     return "soon" if now < kst_time(row["start"]) else "open"
 
 
@@ -327,7 +330,7 @@ def card_html(row, now, base):
     return (f'<article class="notice-card {status}"><div class="card-top">{new}'
             f'<span class="card-field">{esc(" · ".join(row["fields"].split("|")))}</span>'
             f'{badge_html(row, status, now)}</div>'
-            f'<h3><a class="card-link" href="{base}notices/{row["id"]}/">{esc(row["title"])}</a></h3>'
+            f'<h3><a class="card-link" href="{base}{row.get("path", "notices")}/{row["id"]}/">{esc(row["title"])}</a></h3>'
             f'<p class="card-meta">{esc(meta)}</p>'
             f'<p class="card-foot"><span class="card-deadline">{deadline_label(row["end"], now)}</span>{amount}</p>'
             '</article>')
@@ -642,6 +645,67 @@ def detail(row, ads, source):
 """
 
 
+def contest_detail(row):
+    def label(name, val):
+        return f'<div><dt>{name}</dt><dd>{esc(val or UNKNOWN)}</dd></div>'
+
+    date_display = lambda value: value.replace("T", " ") if value else UNKNOWN
+    chips = "".join(f'<span class="chip">{esc(item)}</span>' for item in row["fields"].split("|"))
+    if row["welfare"]:
+        chips += '<span class="chip">복지·공익 주제</span>'
+    calendar = ""
+    if row["end"]:
+        calendar = (f'<a class="tool" href="{esc(calendar_links(row))}" target="_blank" rel="noopener noreferrer">'
+                    '구글 캘린더에 마감일 추가</a><a class="tool" href="deadline.ics" download>캘린더 파일(.ics)</a>')
+    return f"""
+<main id="main" class="frame detail">
+<a class="back" href="../">공모전 목록</a>
+<article class="detail-card">
+<div class="detail-top">
+<div class="chips">{chips}<span id="detail-status" class="pill" hidden></span></div>
+<p class="organization">{esc(row["organization"])}</p>
+<h1>{esc(row["title"])}</h1>
+</div>
+<dl class="facts">
+{label("참가 대상", row["audience"].replace("|", " · "))}
+{label("참가 자격", row["eligibility"])}
+{label("상금·혜택", row["prize"])}
+{label("접수 시작 (한국 시간)", date_display(row["start"]))}
+{label("접수 마감 (한국 시간)", date_display(row["end"]))}
+{label("내용", row["summary"])}
+</dl>
+<div class="detail-action">
+<a class="button primary" href="{esc(row["official_url"])}" target="_blank" rel="noopener noreferrer">주최 측 안내 보기</a>
+</div>
+<div class="tool-row" aria-label="공모전 저장과 공유">
+<button type="button" class="tool save-toggle" data-save="{row["id"]}" aria-pressed="false" hidden>♡ 찜하기</button>
+<button type="button" class="tool" data-share hidden>공유하기</button>
+<button type="button" class="tool" data-copy-link hidden>링크 복사</button>
+{calendar}
+</div>
+<p class="tool-status" id="tool-status" role="status" aria-live="polite"></p>
+<p class="provenance">마지막 확인 {esc(row["checked_on"])} · 참가 전에 저작권과 상금 조건을 주최 측 안내에서 확인하세요.</p>
+</article>
+</main>
+{json_script("notice", contests.card_data(row))}
+"""
+
+
+# GitHub Pages는 사이트를 1GB까지 받는다. 여유를 두고 미리 알린다.
+SIZE_WARN_MB = 300
+SIZE_MAX_MB = 900
+
+
+def check_size(folder):
+    """사이트 전체 크기(MB). 한도에 가까우면 경고하고, 넘기 직전이면 배포를 멈춘다."""
+    size = sum(path.stat().st_size for path in folder.rglob("*") if path.is_file()) / 1024 ** 2
+    if size > SIZE_MAX_MB:
+        raise ValueError(f"사이트 크기가 {size:.0f}MB입니다. GitHub Pages 한도(1GB)에 가까워 빌드를 멈춥니다.")
+    if size > SIZE_WARN_MB:
+        print(f"::warning::사이트 크기가 {size:.0f}MB입니다. GitHub Pages 한도는 1GB입니다.")
+    return size
+
+
 def write(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(value, encoding="utf-8")
@@ -736,6 +800,27 @@ def build(demo=False):
         ))
         if row["end"]:
             (staging / "notices" / row["id"] / "deadline.ics").write_bytes(ics(row, now).encode("utf-8"))
+    entries = [row for row in contests.read_contests(DATA / "contests.csv") if contests.keep(row, now.date())]
+    live = by_deadline([row for row in entries if is_active(row, now)])
+    contest_title = f"공모전 모아보기 | {SITE_NAME}"
+    contest_description = "영상·디자인·글·아이디어·사진 등 개인과 팀이 참가하는 공모전을 분야·참가 대상·마감일로 찾아보세요."
+    pages.append("contests/")
+    write(staging / "contests" / "index.html", page(
+        contest_title, contest_description,
+        contests.hub(live, static_cards(live, now, "../"),
+                     json_script("notices", [contests.card_data(row) for row in live]) + json_script("ads", ads)),
+        base="../", page_id="contests", report=report,
+        head=noindex if demo else seo_head(url, "contests/", contest_title, contest_description)))
+    for row in entries:
+        folder = staging / "contests" / row["id"]
+        title = f'{row["title"]} | {SITE_NAME}'
+        description = (f'{row["organization"]} · 접수 마감 {deadline_text(row)}. '
+                       f'{row["eligibility"] or "참가 자격은 주최 측 안내에서 확인하세요."}')
+        write(folder / "index.html", page(
+            title, description, contest_detail(row), base="../../", page_id="contest", report=report,
+            head=noindex if demo else seo_head(url, f'contests/{row["id"]}/', title, description, "article")))
+        if row["end"]:
+            (folder / "deadline.ics").write_bytes(ics(row, now).encode("utf-8"))
     base_path = os.getenv("SITE_BASE_PATH", "")
     error_base = base_path.rstrip("/") + "/" if re.fullmatch(r"/[a-zA-Z0-9_./-]*", base_path) else "/"
     write(staging / "404.html", page(f"페이지를 찾을 수 없음 | {SITE_NAME}", "존재하지 않는 공고 페이지",
@@ -745,13 +830,14 @@ def build(demo=False):
     if not demo:
         write(staging / "robots.txt", robots_txt(url))
     if url:
-        write(staging / "sitemap.xml", sitemap_xml(url, rows, now.date().isoformat(), pages))
+        write(staging / "sitemap.xml", sitemap_xml(url, rows + entries, now.date().isoformat(), pages))
         write(staging / "rss.xml", rss_xml(url, rows, now))
     if not demo and valid_publisher and os.getenv("ADSENSE_ADS_TXT") == "true":
         write(staging / "ads.txt", f"google.com, {publisher[3:]}, DIRECT, f08c47fec0942fa0\n")
+    size = check_size(staging)
     shutil.rmtree(dest, ignore_errors=True)
     staging.rename(dest)
-    print(f"{dest.name}/ 생성 완료 · 공고 {len(rows)}건 · 모아보기 {len(pages)}쪽")
+    print(f"{dest.name}/ 생성 완료 · 공고 {len(rows)}건 · 공모전 {len(live)}건 · 모아보기 {len(pages)}쪽 · {size:.1f}MB")
     if not demo and not url:
         print("SITE_URL이 없어 sitemap.xml·rss.xml과 정식 주소 태그는 만들지 않았습니다.")
 

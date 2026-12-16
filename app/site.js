@@ -12,7 +12,7 @@ function deadline(value) {
 function statusFor(row, now = Date.now()) {
   if (!row.end) return "unknown";
   if (now > deadline(row.end)) return "closed";
-  if (!row.start) return "unknown";
+  if (!row.start) return row.path === "contests" ? "open" : "unknown";
   const start = Date.parse((row.start.includes("T") ? row.start + ":00" : row.start + "T00:00:00") + "+09:00");
   return now < start ? "soon" : "open";
 }
@@ -137,11 +137,13 @@ function deadlineLabel(end, now = Date.now()) {
 }
 
 // 찜한 공고: 로그인 없이 이 기기의 브라우저에만 저장한다.
-const SAVED_KEY = "support-notices:saved";
+// 공모전은 공고와 따로 저장해 찜 개수가 섞이지 않게 한다.
+const isContest = () => document.body.dataset.page.startsWith("contest");
+const savedKey = () => "support-notices:" + (isContest() ? "saved-contests" : "saved");
 
 function savedIds() {
   try {
-    const value = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
+    const value = JSON.parse(localStorage.getItem(savedKey()) || "[]");
     return new Set(Array.isArray(value) ? value.filter(item => typeof item === "string") : []);
   } catch (error) {
     return new Set();
@@ -153,7 +155,7 @@ function toggleSaved(id) {
   if (saved.has(id)) saved.delete(id);
   else saved.add(id);
   try {
-    localStorage.setItem(SAVED_KEY, JSON.stringify([...saved]));
+    localStorage.setItem(savedKey(), JSON.stringify([...saved]));
   } catch (error) {
     // 저장소를 쓸 수 없는 브라우저(사생활 보호 모드 등)에서는 이번 화면에서만 반영된다.
   }
@@ -191,7 +193,7 @@ function card(row, now, onSave) {
   if (row.source === "demo") top.append(tag("span", "가상", "badge demo"));
   top.append(badge(row, status, now), saveButton(row, onSave));
   const heading = tag("h3");
-  heading.append(link(row.title, siteBase() + "notices/" + row.id + "/", "card-link"));
+  heading.append(link(row.title, siteBase() + (row.path || "notices") + "/" + row.id + "/", "card-link"));
   const regions = row.regions.split("|").filter(Boolean).join(" · ");
   const meta = tag("p", [row.organization, regions].filter(Boolean).join(" · "), "card-meta");
   const foot = tag("p", "", "card-foot");
@@ -210,6 +212,12 @@ function matchesState(row, state, now = Date.now()) {
 function matchesRegion(row, region) {
   const regions = row.regions.split("|");
   return !region || regions.includes(region) || (region === "전북" && regions.includes("군산"));
+}
+
+// 참가 대상: 제한이 없는 "누구나" 공모전은 어떤 대상을 골라도 보여 준다.
+function matchesAudience(row, audience) {
+  const values = (row.audience || "").split("|");
+  return !audience || values.includes("누구나") || values.includes(audience);
 }
 
 function byDeadline(a, b) {
@@ -266,8 +274,12 @@ function pressed(button) {
   return button.getAttribute("aria-pressed") === "true";
 }
 
+// 홈과 공모전 목록이 함께 쓴다. 공모전에는 지역·접수 상태 대신 참가 대상과 복지·공익 주제가 있다.
 function home() {
   const records = read("notices");
+  const noun = isContest() ? "공모전" : "공고";
+  const audience = byId("audience");
+  const welfare = byId("welfare");
   const search = byId("search");
   const region = byId("region");
   const state = byId("status");
@@ -288,6 +300,7 @@ function home() {
   function clearToggles() {
     setField("");
     urgent.setAttribute("aria-pressed", "false");
+    if (welfare) welfare.setAttribute("aria-pressed", "false");
     savedOnly.setAttribute("aria-pressed", "false");
   }
 
@@ -302,7 +315,9 @@ function home() {
         (!field || row.fields.split("|").includes(field)) &&
         // 홈에는 지난 공고를 보여 주지 않는다. 지난 공고는 분야·지역 페이지 아래에만 흐리게 보인다.
         statusFor(row, now) !== "closed" &&
-        matchesRegion(row, region.value) && matchesState(row, state.value, now) &&
+        (!region || matchesRegion(row, region.value)) && (!state || matchesState(row, state.value, now)) &&
+        (!audience || matchesAudience(row, audience.value)) &&
+        (!welfare || !pressed(welfare) || row.welfare === "yes") &&
         (!pressed(urgent) || isUrgent(row, now)) && (!pressed(savedOnly) || saved.has(row.id));
     }).sort((a, b) => {
       const left = a.added_on || a.checked_on;
@@ -314,14 +329,14 @@ function home() {
     byId("result-count").textContent = matches.length + "건";
     byId("saved-count").textContent = saved.size ? String(saved.size) : "";
     const empty = pressed(savedOnly) && !saved.size
-      ? emptyState("찜한 공고가 없어요", "공고 카드의 ♡를 누르면 이 기기에 저장돼요.", "전체 공고 보기", () => {
+      ? emptyState("찜한 " + noun + (isContest() ? "이" : "가") + " 없어요", "카드의 ♡를 누르면 이 기기에 저장돼요.", "전체 " + noun + " 보기", () => {
         clearToggles();
         render();
       })
-      : emptyState("조건에 맞는 공고가 없어요", "검색어나 조건을 바꾸거나 전체 공고를 확인해 보세요.", "전체 공고 보기", () => {
+      : emptyState("조건에 맞는 " + noun + (isContest() ? "이" : "가") + " 없어요", "검색어나 조건을 바꿔 보세요.", "전체 " + noun + " 보기", () => {
         form.reset();
         clearToggles();
-        state.value = "active";
+        if (state) state.value = "active";
         render();
         byId("results-title").setAttribute("tabindex", "-1");
         byId("results-title").focus();
@@ -330,7 +345,7 @@ function home() {
   }
 
   for (const button of topics) button.addEventListener("click", () => { setField(button.dataset.field); render(); });
-  for (const button of [urgent, savedOnly]) {
+  for (const button of [urgent, savedOnly, welfare].filter(Boolean)) {
     button.addEventListener("click", () => {
       button.setAttribute("aria-pressed", String(!pressed(button)));
       render();
@@ -338,7 +353,7 @@ function home() {
   }
   form.addEventListener("submit", event => { event.preventDefault(); render(); });
   search.addEventListener("input", render);
-  for (const select of [region, state, sort]) select.addEventListener("change", render);
+  for (const select of [region, state, audience, sort].filter(Boolean)) select.addEventListener("change", render);
   form.addEventListener("reset", () => setTimeout(() => {
     clearToggles();
     render();
@@ -389,7 +404,7 @@ function detailTools(notice) {
   const save = document.querySelector("[data-save]");
   if (save) {
     const paint = on => {
-      save.textContent = on ? "♥ 찜한 공고" : "♡ 찜하기";
+      save.textContent = on ? (isContest() ? "♥ 찜한 공모전" : "♥ 찜한 공고") : "♡ 찜하기";
       save.setAttribute("aria-pressed", String(on));
     };
     paint(savedIds().has(notice.id));
@@ -397,7 +412,7 @@ function detailTools(notice) {
     save.addEventListener("click", () => {
       const on = toggleSaved(notice.id);
       paint(on);
-      say(on ? "이 기기에 찜해 두었어요. 위쪽 '찜한 공고'에서 다시 볼 수 있어요." : "찜을 해제했어요.");
+      say(on ? "이 기기에 찜해 두었어요. " + (isContest() ? "공모전 목록의 '찜한 공모전'" : "위쪽 '찜한 공고'") + "에서 다시 볼 수 있어요." : "찜을 해제했어요.");
     });
   }
   const share = document.querySelector("[data-share]");
@@ -475,16 +490,16 @@ if (typeof module === "undefined") installable();
 
 if (typeof module !== "undefined") {
   module.exports = {
-    statusFor, deadline, matchesRegion, matchesState, feedAdsVisible, daysLeft, isUrgent, isNew, deadlineLabel,
+    statusFor, deadline, matchesRegion, matchesState, feedAdsVisible, daysLeft, isUrgent, isNew, deadlineLabel, matchesAudience,
   };
-} else if (document.body.dataset.page === "home") {
+} else if (document.body.dataset.page === "home" || document.body.dataset.page === "contests") {
   home();
 } else if (document.body.dataset.page === "list") {
   listPage();
 } else if (document.body.dataset.page === "weekly") {
   copyButtons();
   startAds();
-} else if (document.body.dataset.page === "detail") {
+} else if (document.body.dataset.page === "detail" || document.body.dataset.page === "contest") {
   const notice = read("notice");
   observeClock([notice], () => {
     const status = statusFor(notice);
@@ -494,5 +509,5 @@ if (typeof module !== "undefined") {
     pill.hidden = false;
   });
   detailTools(notice);
-  showAd(byId("ad-placement"), true, startAds());
+  if (byId("ad-placement")) showAd(byId("ad-placement"), true, startAds());
 }
