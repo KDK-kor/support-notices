@@ -147,7 +147,7 @@
   "chest": {
     "name": "사회복지공동모금회 배분신청(중앙·지회)",
     "mode": "csv",
-    "url": "https://proposal.chest.or.kr/"
+    "url": "https://csrhub.chest.or.kr/funds/chest"
   },
   "beautifulfund": {
     "name": "아름다운재단",
@@ -355,5 +355,10 @@
     "name": "인권재단 사람",
     "mode": "csv",
     "url": "https://saramfoundation.org/grant-notice"
+  },
+  "withu": {
+    "name": "함께걷는아이들",
+    "mode": "csv",
+    "url": "https://www.withu.or.kr/USR_main.asp??=News/Notice/list"
   }
 }

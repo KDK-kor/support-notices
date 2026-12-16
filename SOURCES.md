@@ -58,7 +58,8 @@ e나라도움(gosims.go.kr)은 로그인 전용 신청 시스템이라 출처로
 
 | 코드 | 기관 | 분야 | 공모 시기 | RSS·수집 / 이용 조건 |
 | --- | --- | --- | --- | --- |
-| `chest` | 사회복지공동모금회 배분신청(중앙·17개 지회) | 복지 전반 | 상시·수시 | RSS 없음. 접수 중인 공고만 목록에 보임. 지회는 `bhfCode`로 구분하며 전북은 `chest-jb`와 중복 주의. 약관 없음 |
+| `chest` | 사회복지공동모금회(중앙·17개 지회) | 복지 전반 | 상시·수시 | RSS 없음. 배분신청 사이트(proposal.chest.or.kr)는 robots.txt가 막아 열지 않음. [사회공헌 정보플랫폼 공모 목록](https://csrhub.chest.or.kr/funds/chest)과 누리집 보도자료로 확인(일부 공고만 나옴). 전북은 `chest-jb`와 중복 주의 |
+| `withu` | 함께걷는아이들 | 아동·청소년·장애인 문화예술 | 10~12월 | RSS 없음. 빛의소리희망기금(장애 어린이·청소년 문화예술), 청소년 사회변화 프로젝트 등 기관 공모 |
 | `beautifulfund` | 아름다운재단 | 지역사회·아동·청년·여성 | 10~12월 집중 | [RSS](https://change.beautifulfund.org/category/apply/feed/) |
 | `kfpd` | 한국장애인재단 | 장애인 | 10월 말 공고·11월 접수 | RSS 차단 |
 | `womenfund` | 한국여성재단 | 가족·여성 | 11~12월 | [사전 승낙 없는 복제 금지](https://womenfund.or.kr/service) |
@@ -118,6 +119,11 @@ e나라도움(gosims.go.kr)은 로그인 전용 신청 시스템이라 출처로
 - [경기복지재단 공지](https://ggwf.gg.go.kr/archives/category/gfnews/gfnotice): 가끔 기관 대상 모집(AI복지 실증 참여기관 등)
 - [서울시복지재단 재단소식](https://www.welfare.seoul.kr/web/contents/communication1-1.do): 공모 전용 게시판이 없고 세미나·채용이 대부분. 사업비 공모는 드묾
 - [NABIS 지역 유관기관 사업공고](https://www.nabis.go.kr/sigunguSeminarList.do?menucd=205&refCode=40&pageIndex=1&searchCondition=title&searchKeyword=%EC%88%98%ED%96%89%EA%B8%B0%EA%B4%80) (한국산업기술기획평가원): 시도·시군구청과 지역 재단 공고 3만여 건을 모으고 있으며, 접수 시작일·종료일이 있습니다. 주소의 `searchKeyword`로 제목을 검색할 수 있습니다. 공공데이터포털 API(15067525)는 공공누리 제4유형(상업적 이용·변경 금지)이라 사이트에 싣지 않습니다. robots.txt는 통합검색·공모전 화면만 막습니다. 매일 공고 찾기 작업에서 목록만 봅니다.
+- [공모나루](https://gongmo.happykids.or.kr/) (2026-12-17 추가, 어린이행복지원센터): 복지넷·사랑의열매 배분공모·서울 공유복지플랫폼·아름다운재단·복지뱅크 공고를 매일 오전 8시에 모아 마감순으로 보여 줍니다. robots.txt 전체 허용. "(추정)"이 붙은 마감일은 원 기관에서 다시 확인합니다
+- [NEEDU 자유게시판](https://needu.site/community/free?type=1&topic=0&order=recent&page=1) (2026-12-17 추가): "새로 올라온 공모사업 리스트" 글이 2~4일마다 올라오며, 사랑의열매 공고의 지회 이름이 나옵니다. robots.txt 허용. 화면이 스크립트로 그려져 브라우저로 봅니다
+- [전북인복지 공모사업 안내](https://www.jbwelfare.or.kr/pssrpBsns/list.do?key=2507240002) (2026-12-17 추가): 신청 대상과 접수 기간이 목록에 나옵니다. robots.txt 전체 허용. 2026-12-17 첫 화면은 모두 마감된 공고
+- [더나은복지세상 지원사업](https://www.welfare24.net/ab-3147) (2026-12-17 추가): 한 달에 몇 건. 접수 기간과 원문 링크는 회원에게만 보여 제목만 참고합니다. robots.txt가 목록을 허용
+- [서울 공유복지플랫폼](https://wish.welfare.seoul.kr/) (2026-12-17 추가, 서울시복지재단): 공모나루가 모으는 곳. 글마다 주최와 참여 기간이 있고 robots.txt 허용
 
 미확인: 한국사회복지관협회(403), 서울시NPO지원센터·한국NPO공동회의(도메인 응답 없음), 각 시도 사회복지협의회·공익활동지원센터.
 
@@ -125,8 +131,8 @@ e나라도움(gosims.go.kr)은 로그인 전용 신청 시스템이라 출처로
 
 | 코드 | 결과 | 비고 |
 | --- | --- | --- |
-| `mohw` | 사용 | robots.txt가 상세 페이지를 막아 마감일은 RSS에 있을 때만 확인. 보건 분야 공고가 많아 제목에 복지 분야 단어가 있는 것만 받음 |
-| `mogef` | 사용 | 링크의 jsessionid 제거, `bbtSn`으로 구분. 상세 페이지의 "기간" 칸은 뜻이 불분명해 마감일로 쓰지 않음 |
+| `mohw` | 사용 | 상세 페이지는 robots.txt가 허용하는 `mid=a10501010100` 주소로 열어 "기간" 칸에서 마감일 확인(2026-12-17 공고문 3건과 일치). 보건 분야 공고가 많아 제목에 복지 분야 단어가 있는 것만 받음 |
+| `mogef` | 사용 | 링크의 jsessionid 제거, `bbtSn`으로 구분. 상세 페이지의 "기간" 칸에서 마감일 확인(2026-12-17 공고문 4건과 일치) |
 | `mcst` | 사용 | RSS 요약이 비어 있어 제목만으로 선별 |
 | `ncrc` | 사용 | 상대 링크라 `base` 지정. 상세 페이지의 "신청기간"으로 마감일 확인 |
 | `beautifulfund` | 사용 | 제목에 접수 마감일이 적힘. 개인 지원 사업이 섞여 있어 기관 단어가 있는 글만 받음. robots.txt가 AI 크롤러(ClaudeBot 등)를 막으므로 상세 페이지는 열지 않음 |
