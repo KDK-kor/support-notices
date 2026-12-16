@@ -339,5 +339,15 @@
     "name": "강원문화재단",
     "mode": "csv",
     "url": "https://gwcf.or.kr/ko/culture-business/business.html?no=0"
+  },
+  "mpva": {
+    "name": "국가보훈부",
+    "mode": "csv",
+    "url": "https://www.mpva.go.kr/mpva/selectBbsNttList.do?bbsNo=15&key=76"
+  },
+  "saram": {
+    "name": "인권재단 사람",
+    "mode": "csv",
+    "url": "https://saramfoundation.org/grant-notice"
   }
 }
