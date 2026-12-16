@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 import contests
+import guides
 import pages as info
 from catalog import KST, REGIONS, ROOT, TOPICS, merge_rows, normalize, notice_key, read_csv, read_json
 
@@ -258,10 +259,10 @@ def page(title, description, body, base="./", verification="", page_id="", head=
 <a class="skip" href="#main">본문으로 이동</a>
 <header class="site-header"><div class="frame header-inner">
 <a class="brand" href="{base}">{BRAND_MARK}<span>{SITE_NAME}</span></a>
-<nav class="site-nav" aria-label="주 메뉴"><a href="{base}weekly/">이번 주 마감</a><a href="{base}contests/">공모전</a><a href="{base}?saved=1">찜한 공고</a><button type="button" id="install-app" class="install-app" hidden>앱 설치</button></nav>
+<nav class="site-nav" aria-label="주 메뉴"><a href="{base}weekly/">이번 주 마감</a><a href="{base}contests/">공모전</a><a href="{base}guide/">가이드</a><a href="{base}?saved=1">찜한 공고</a><button type="button" id="install-app" class="install-app" hidden>앱 설치</button></nav>
 </div></header>
 {body}
-<footer class="site-footer"><div class="frame"><strong>{SITE_NAME}</strong><p>신청과 문의는 각 주최 기관의 공식 공고를 확인해 주세요.</p>{report_link}<nav class="footer-nav" aria-label="사이트 안내"><a href="{base}about/">소개</a><a href="{base}privacy/"><strong>개인정보처리방침</strong></a></nav></div></footer>
+<footer class="site-footer"><div class="frame"><strong>{SITE_NAME}</strong><p>신청과 문의는 각 주최 기관의 공식 공고를 확인해 주세요.</p>{report_link}<nav class="footer-nav" aria-label="사이트 안내"><a href="{base}about/">소개</a><a href="{base}guide/">실무 가이드</a><a href="{base}safety/">안전하게 이용하기</a><a href="{base}contact/">문의하기</a><a href="{base}terms/">이용약관</a><a href="{base}privacy/"><strong>개인정보처리방침</strong></a></nav></div></footer>
 </body>
 </html>
 """
@@ -546,8 +547,9 @@ def options(values, label):
 def report_box(report):
     if not report:
         return ""
+    target = ' target="_blank" rel="noopener noreferrer"' if report.startswith("https://") else ""
     return ('<aside class="report-box"><p><strong>놓친 공고가 있나요?</strong> 알려 주시면 확인해서 올릴게요.</p>'
-            f'<a class="button secondary" href="{esc(report)}" target="_blank" rel="noopener noreferrer">공고 제보하기</a></aside>')
+            f'<a class="button secondary" href="{esc(report)}"{target}>공고 제보하기</a></aside>')
 
 
 def home(rows, ads, demo, now, browse, report):
@@ -592,7 +594,11 @@ def home(rows, ads, demo, now, browse, report):
 """
 
 
-def detail(row, ads, source):
+def fix_link(fix):
+    return f'<a class="tool" href="{esc(fix)}">정보가 달라요</a>' if fix else ""
+
+
+def detail(row, ads, source, fix=""):
     def label(name, val):
         return f'<div><dt>{name}</dt><dd>{esc(val or UNKNOWN)}</dd></div>'
 
@@ -633,6 +639,7 @@ def detail(row, ads, source):
 <button type="button" class="tool" data-share hidden>공유하기</button>
 <button type="button" class="tool" data-copy-link hidden>링크 복사</button>
 {calendar}
+{fix_link(fix)}
 </div>
 <p class="tool-status" id="tool-status" role="status" aria-live="polite"></p>
 <p class="provenance">출처 {esc(source["name"])} · 마지막 확인 {esc(row["checked_on"])}</p>
@@ -644,7 +651,7 @@ def detail(row, ads, source):
 """
 
 
-def contest_detail(row):
+def contest_detail(row, fix=""):
     def label(name, val):
         return f'<div><dt>{name}</dt><dd>{esc(val or UNKNOWN)}</dd></div>'
 
@@ -681,6 +688,7 @@ def contest_detail(row):
 <button type="button" class="tool" data-share hidden>공유하기</button>
 <button type="button" class="tool" data-copy-link hidden>링크 복사</button>
 {calendar}
+{fix_link(fix)}
 </div>
 <p class="tool-status" id="tool-status" role="status" aria-live="polite"></p>
 <p class="provenance">마지막 확인 {esc(row["checked_on"])} · 참가 전에 저작권과 상금 조건을 주최 측 안내에서 확인하세요.</p>
@@ -753,11 +761,18 @@ def build(demo=False):
     report = settings.get("report_url", "")
     if report and not re.fullmatch(r"https://[^\s\"'<>]+", report):
         raise ValueError("data/site.json의 report_url은 https 주소여야 합니다.")
+    email = settings.get("contact_email", "")
+    if email and not info.valid_email(email):
+        raise ValueError("data/site.json의 contact_email이 메일 주소 형식이 아닙니다.")
+
+    def fix_for(row, path):
+        return info.fix_request(SITE_NAME, email, row["title"], f"{url}/{path}" if url else path) if email else ""
     fields, regions = landing_groups(rows, now)
     pages = ["weekly/"]
     write(staging / "index.html", page(
         HOME_TITLE, SITE_DESCRIPTION,
-        home(rows, ads, demo, now, browse_html(active_only(fields, now), active_only(regions, now), ""), report),
+        home(rows, ads, demo, now, browse_html(active_only(fields, now), active_only(regions, now), ""),
+             report or ("contact/#report" if email else "")),
         verification=verify, page_id="home", head=home_head, report=report,
     ))
     for kind, groups, slugs in (("field", fields, FIELD_SLUGS), ("region", regions, REGION_SLUGS)):
@@ -781,11 +796,25 @@ def build(demo=False):
             ("about/", f"{SITE_NAME} 소개", "복지기관·비영리단체를 위한 지원사업·공모사업 모음 사이트 소개와 공고를 모으는 방법",
              info.about(SITE_NAME, settings, len(sources))),
             ("privacy/", f"개인정보처리방침 | {SITE_NAME}", f"{SITE_NAME} 개인정보처리방침",
-             info.privacy(SITE_NAME, settings))):
+             info.privacy(SITE_NAME, settings)),
+            ("contact/", f"문의하기 | {SITE_NAME}", f"{SITE_NAME}에 공고 제보, 정보 수정, 제휴를 문의하는 방법",
+             info.contact(SITE_NAME, settings)),
+            ("terms/", f"이용약관 | {SITE_NAME}", f"{SITE_NAME} 이용약관", info.terms(SITE_NAME, settings)),
+            ("safety/", f"안전하게 이용하기 | {SITE_NAME}", "공모사업·보조금을 미끼로 한 사칭과 사기를 피하는 방법",
+             info.safety(SITE_NAME, settings)),
+            ("guide/", f"실무 가이드 | {SITE_NAME}", "복지기관·비영리단체 실무자를 위한 공모사업 신청·사업계획서·예산·정산 가이드",
+             guides.index(SITE_NAME))):
         pages.append(path)
         write(staging / path / "index.html", page(
             title, description, body, base="../", page_id="info",
             head=noindex if demo else seo_head(url, path, title, description), report=report))
+    for guide in guides.GUIDES:
+        path = f'guide/{guide["slug"]}/'
+        title = f"{guides.title_of(guide, SITE_NAME)} | {SITE_NAME}"
+        pages.append(path)
+        write(staging / path / "index.html", page(
+            title, guide["summary"], guides.article(guide, SITE_NAME), base="../../", page_id="info",
+            head=noindex if demo else seo_head(url, path, title, guide["summary"], "article"), report=report))
     for row in rows:
         reviewed = (row["ad_reviewed"] == "yes"
                     and all(row[key] for key in ("eligibility", "regions", "amount", "end", "conditions")))
@@ -794,7 +823,7 @@ def build(demo=False):
         head = noindex if demo else seo_head(url, f'notices/{row["id"]}/', title, description, "article")
         write(staging / "notices" / row["id"] / "index.html", page(
             title, description,
-            detail(row, ads and {**ads, "units": reviewed}, sources[row["source"]]),
+            detail(row, ads and {**ads, "units": reviewed}, sources[row["source"]], fix_for(row, f'notices/{row["id"]}/')),
             base="../../", page_id="detail", head=head, report=report,
         ))
         if row["end"]:
@@ -816,7 +845,7 @@ def build(demo=False):
         description = (f'{row["organization"]} · 접수 마감 {deadline_text(row)}. '
                        f'{row["eligibility"] or "참가 자격은 주최 측 안내에서 확인하세요."}')
         write(folder / "index.html", page(
-            title, description, contest_detail(row), base="../../", page_id="contest", report=report,
+            title, description, contest_detail(row, fix_for(row, f'contests/{row["id"]}/')), base="../../", page_id="contest", report=report,
             head=noindex if demo else seo_head(url, f'contests/{row["id"]}/', title, description, "article")))
         if row["end"]:
             (folder / "deadline.ics").write_bytes(ics(row, now).encode("utf-8"))
