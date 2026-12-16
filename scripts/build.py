@@ -736,12 +736,19 @@ def build(demo=False):
     # 같은 공고가 API·RSS·CSV에 함께 있으면 하나로 합친다. CSV 출처의 공고를 가장 믿는다.
     rows = merge_rows(automatic + manual, {notice_key(row) for row in manual})
 
-    publisher = os.getenv("ADSENSE_PUBLISHER_ID", "")
-    slot = os.getenv("ADSENSE_SLOT_ID", "")
+    settings = read_json(DATA / "site.json")
+
+    def option(key):
+        """광고 설정. 저장소 변수(ADSENSE_…)가 우선이고, 없으면 data/site.json의 소문자 키(adsense_…)를 쓴다."""
+        value = os.getenv(key) or settings.get(key.lower(), "")
+        return ("true" if value else "") if isinstance(value, bool) else str(value)
+
+    publisher = option("ADSENSE_PUBLISHER_ID")
+    slot = option("ADSENSE_SLOT_ID")
     valid_publisher = bool(re.fullmatch(r"ca-pub-\d{16}", publisher))
-    enabled = (not demo and os.getenv("ADSENSE_ENABLED") == "true"
+    enabled = (not demo and option("ADSENSE_ENABLED") == "true"
                and valid_publisher and bool(re.fullmatch(r"\d{10}", slot)))
-    verify = publisher if not demo and valid_publisher and os.getenv("ADSENSE_VERIFY") == "true" else ""
+    verify = publisher if not demo and valid_publisher and option("ADSENSE_VERIFY") == "true" else ""
     # 광고 스크립트(전면 광고 포함)는 모든 페이지에서 읽고, 본문 광고 단위는 정보가 충분한 페이지에만 둔다.
     ads = {"publisher": publisher, "slot": slot, "units": True} if enabled else None
 
@@ -758,7 +765,6 @@ def build(demo=False):
         shutil.copyfile(APP / filename, staging / filename)
     write(staging / "site.webmanifest", web_manifest())
     write(staging / "sw.js", service_worker(asset_version()))
-    settings = read_json(DATA / "site.json")
     # 검색엔진 확인 코드: data/site.json(google_site_verification 등)에 적거나 저장소 변수로 준다. 변수가 우선.
     codes = {key: settings.get(key.lower(), "") for key, _ in VERIFICATIONS}
     codes.update({key: os.environ[key] for key, _ in VERIFICATIONS if os.environ.get(key)})
@@ -867,7 +873,7 @@ def build(demo=False):
     if url:
         write(staging / "sitemap.xml", sitemap_xml(url, rows + entries, now.date().isoformat(), pages))
         write(staging / "rss.xml", rss_xml(url, rows, now))
-    if not demo and valid_publisher and os.getenv("ADSENSE_ADS_TXT") == "true":
+    if not demo and valid_publisher and option("ADSENSE_ADS_TXT") == "true":
         write(staging / "ads.txt", f"google.com, {publisher[3:]}, DIRECT, f08c47fec0942fa0\n")
     size = check_size(staging)
     shutil.rmtree(dest, ignore_errors=True)

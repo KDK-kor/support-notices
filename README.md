@@ -165,6 +165,8 @@ GitHub의 **Settings → Secrets and variables → Actions → Variables**에서
 | `ADSENSE_SLOT_ID` | 등록한 광고 단위 ID |
 | `ADSENSE_ENABLED` | 사이트가 승인되고 실제 광고를 켤 때만 `true` |
 
+저장소 변수 대신 `data/site.json`에 소문자 키(`adsense_publisher_id`, `adsense_verify`, `adsense_ads_txt`, `adsense_slot_id`, `adsense_enabled`)로 적어도 됩니다. 저장소 변수가 있으면 그쪽이 우선입니다. 지금은 `data/site.json`에 게시자 ID와 확인 태그·ads.txt 설정이 있고, 광고 송출(`adsense_enabled`)은 꺼져 있습니다.
+
 `ads.txt`는 배포 결과의 최상위에 생성됩니다. 브라우저로 **도메인의 루트** `https://도메인/ads.txt`에 접속해서 계정의 `pub-…` 행이 보이는지 확인하세요. GitHub Pages 프로젝트 주소의 `/저장소/ads.txt`는 도메인 루트가 아니므로, 사이트 등록 가능 여부와 루트 제어를 확인하고 필요하면 루트에 게시되는 사이트나 본인 소유 도메인을 사용하세요. 도메인 구매는 무료 배포의 필수 단계가 아닙니다. [Google ads.txt 공식 가이드](https://support.google.com/adsense/answer/12171612?hl=ko)
 
 사이트가 **준비** 상태가 된 후 광고를 켜세요. 광고는 두 가지로 나뉩니다.
