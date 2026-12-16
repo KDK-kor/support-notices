@@ -235,6 +235,5 @@ input::placeholder { color: #66727d; opacity: 1; }
 .guide-item a { display: grid; gap: .3rem; padding: 1rem 1.15rem; border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none !important; color: var(--ink); }
 .guide-item a:hover { border-color: var(--accent); }
 .guide-item span { color: var(--muted); font-size: .92rem; line-height: 1.6; }
-.guide-meta { font-size: .85rem; color: var(--muted); }
 .prose ol { padding-left: 1.3rem; display: grid; gap: .35rem; }
 .footer-nav { flex-wrap: wrap; gap: .4rem 1rem; }

@@ -4,7 +4,6 @@
 """
 import html
 
-WRITTEN_ON = "2026-12-17"
 
 GUIDES = (
     {
@@ -270,7 +269,6 @@ def article(guide, site_name):
 <article>
 <h1>{esc(title_of(guide, site_name))}</h1>
 <p class="lead">{esc(guide["summary"])}</p>
-<p class="guide-meta">{esc(site_name)} 운영자 작성 · {WRITTEN_ON}</p>
 {fill(guide["body"], site_name)}
 <p class="note-box">이 글은 일반적인 안내예요. 신청 자격, 예산 기준, 정산 방법은 공고와 주최 기관마다 다르니 반드시 해당 공고문과 안내서를 따르세요.</p>
 </article>
