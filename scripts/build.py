@@ -177,7 +177,7 @@ self.addEventListener("fetch", event => {{
 
 
 def deadline_text(row):
-    return row["end"].replace("T", " ") if row["end"] else UNKNOWN
+    return row["end"].replace("T", " ") if row["end"] else row.get("end_note") or UNKNOWN
 
 
 def detail_description(row):
@@ -281,10 +281,8 @@ def status_for(row, now):
         return "unknown"
     if now > kst_time(row["end"], end=True):
         return "closed"
-    if not row["start"]:
-        # 공모전은 접수 중인 것을 확인하고 올리므로 시작일을 몰라도 접수 중으로 본다.
-        return "open" if row.get("path") == "contests" else "unknown"
-    return "soon" if now < kst_time(row["start"]) else "open"
+    # 게시된 뒤에 올리므로 마감일만 알고 시작일을 모르면 접수 중으로 본다.
+    return "soon" if row["start"] and now < kst_time(row["start"]) else "open"
 
 
 def is_active(row, now):
@@ -303,9 +301,9 @@ def is_new(row, now):
 STATES = {"open": "접수 중", "soon": "접수 예정", "closed": "마감", "unknown": "마감일 확인"}
 
 
-def deadline_label(end, now):
+def deadline_label(end, now, note=""):
     if not end:
-        return "마감일 원문 확인"
+        return note or "마감일 원문 확인"
     day = date.fromisoformat(end[:10])
     year = "" if day.year == now.astimezone(KST).year else f"{day.year}년 "
     clock = " " + end[11:] if "T" in end else ""
@@ -314,7 +312,8 @@ def deadline_label(end, now):
 
 def badge_html(row, status, now):
     if status != "open":
-        return f'<span class="badge {status}">{STATES[status]}</span>'
+        text = "모집 중" if status == "unknown" and row.get("end_note") else STATES[status]
+        return f'<span class="badge {status}">{text}</span>'
     days = days_left(row, now)
     text = "오늘 마감" if days == 0 else f"D-{days}"
     return f'<span class="badge open{" urgent" if days <= 3 else ""}">{text}</span>'
@@ -332,7 +331,7 @@ def card_html(row, now, base):
             f'{badge_html(row, status, now)}</div>'
             f'<h3><a class="card-link" href="{base}{row.get("path", "notices")}/{row["id"]}/">{esc(row["title"])}</a></h3>'
             f'<p class="card-meta">{esc(meta)}</p>'
-            f'<p class="card-foot"><span class="card-deadline">{deadline_label(row["end"], now)}</span>{amount}</p>'
+            f'<p class="card-foot"><span class="card-deadline">{deadline_label(row["end"], now, row.get("end_note", ""))}</span>{amount}</p>'
             '</article>')
 
 
@@ -489,7 +488,7 @@ def weekly_text(rows, now, url):
             continue
         lines.append(title)
         for row in group:
-            lines.append(f'· {row["title"]} ({row["organization"]}) — {deadline_label(row["end"], now)}')
+            lines.append(f'· {row["title"]} ({row["organization"]}) — {deadline_label(row["end"], now, row.get("end_note", ""))}')
             lines.append(f"  {link(row)}")
         lines.append("")
     lines.append(f"전체 공고 보기: {url + '/' if url else '사이트 홈'}")
@@ -622,7 +621,7 @@ def detail(row, ads, source):
 {label("신청 가능 지역", row["regions"].replace("|", " · "))}
 {label("기관당 지원 규모", row["amount"])}
 {label("접수 시작 (한국 시간)", date_display(row["start"]))}
-{label("접수 마감 (한국 시간)", date_display(row["end"]))}
+{label("접수 마감 (한국 시간)", row["end_note"] or date_display(row["end"]))}
 {label("지원 조건", row["conditions"])}
 </dl>
 <div class="detail-action">

@@ -115,6 +115,32 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(again["end"], "2026-12-31T17:00")
         self.assertEqual(len(opened), 1)
 
+    def test_board_period_is_used_only_where_enabled(self):
+        payload = channel(item("2027년 노인 지원사업 수행기관 모집", "https://example.org/n?mid=a&amp;id=1"))
+        opened = []
+
+        def detail(url):
+            opened.append(url)
+            return "등록일 2026-12-14 조회수 651 기간 2026-12-14 ~ 2026-12-31 첨부파일"
+
+        row, = feeds.parse_items(payload, "demo", config(id="id", detail=True), TODAY, detail=detail)
+        self.assertEqual(row["end"], "")
+        cfg = config(id="id", detail=True, posted_period=True, detail_replace=["mid=a", "mid=b"])
+        row, = feeds.parse_items(payload, "demo", cfg, TODAY, detail=detail)
+        self.assertEqual((row["start"], row["end"]), ("2026-12-14", "2026-12-31"))
+        self.assertIn("mid=b", opened[-1])
+        self.assertIn("mid=a", row["official_url"])
+        self.assertEqual(feeds.posted_period("사업기간 2027-01-01 ~ 2027-12-31"), ("", ""))
+
+    def test_listed_notice_turns_closed_when_deadline_is_found(self):
+        payload = channel(item("2027년 노인 지원사업 수행기관 모집", "https://example.org/n?id=1"))
+        cfg = config(id="id", detail=True)
+        detail = lambda url: "접수기간 2026.11.20 ~ 2026.11.30"
+        self.assertEqual(feeds.parse_items(payload, "demo", cfg, TODAY, detail=detail), [])
+        known = {("demo", "1"): {"start": "", "end": ""}}
+        row, = feeds.parse_items(payload, "demo", cfg, TODAY, known, detail=detail)
+        self.assertEqual(row["end"], "2026-11-30")
+
     def test_old_unknown_posts_are_skipped(self):
         payload = channel(item("2027년 노인 지원사업 수행기관 모집", "https://example.org/n?id=1",
                                posted="Mon, 26 Oct 2026 09:00:00 +0900"))

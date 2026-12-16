@@ -7,7 +7,7 @@ from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from build import (active_only, browse_html, landing, service_worker, web_manifest, calendar_links, ics, is_new, landing_groups, sitemap_xml,
+from build import (active_only, browse_html, card_html, landing, service_worker, web_manifest, calendar_links, ics, is_new, landing_groups, sitemap_xml,
                    status_for, weekly_groups, weekly_text)
 from catalog import KST
 
@@ -24,11 +24,18 @@ def notice(number, end="2026-12-31", start="2026-12-01", fields="노인", region
 class PagesTest(unittest.TestCase):
     def test_status_matches_site_script(self):
         self.assertEqual(status_for(notice(1), NOW), "open")
-        self.assertEqual(status_for(notice(1, start=""), NOW), "unknown")
+        self.assertEqual(status_for(notice(1, start=""), NOW), "open")
         self.assertEqual(status_for(notice(1, end="2026-12-14"), NOW), "closed")
         self.assertEqual(status_for(notice(1, end="2026-12-15T08:00"), NOW), "closed")
         self.assertEqual(status_for(notice(1, start="2026-12-20"), NOW), "soon")
         self.assertEqual(status_for(notice(1, end=""), NOW), "unknown")
+
+    def test_note_replaces_unknown_deadline(self):
+        row = {**notice(1, end=""), "end_note": "모집이 차면 마감"}
+        page = card_html(row, NOW, "")
+        self.assertIn("모집이 차면 마감", page)
+        self.assertIn("모집 중", page)
+        self.assertNotIn("원문 확인", page)
 
     def test_new_lasts_three_days_from_first_listing(self):
         self.assertTrue(is_new(notice(1, added="2026-12-13"), NOW))

@@ -50,6 +50,7 @@ test("마감일은 올해면 연도를 생략해 보여 준다", () => {
   assert.equal(deadlineLabel("2026-12-17T18:00", now), "12월 17일 18:00 마감");
   assert.equal(deadlineLabel("2027-01-05", now), "2027년 1월 5일 마감");
   assert.equal(deadlineLabel("", now), "마감일 원문 확인");
+  assert.equal(deadlineLabel("", now, "모집이 차면 마감"), "모집이 차면 마감");
 });
 
 test("NEW는 사이트에 처음 올라온 지 3일 안의 공고다", () => {
@@ -68,8 +69,8 @@ test("참가 대상을 고르면 누구나 참가하는 공모전도 함께 보�
   assert.equal(matchesAudience({ audience: "" }, "성인"), false);
 });
 
-test("시작일을 모르는 공모전도 마감 전이면 접수 중이다", () => {
+test("시작일을 모르는 공고와 공모전도 마감 전이면 접수 중이다", () => {
   const now = Date.parse("2026-12-16T01:00:00Z");
   assert.equal(statusFor({ path: "contests", start: "", end: "2026-12-30" }, now), "open");
-  assert.equal(statusFor({ start: "", end: "2026-12-30" }, now), "unknown");
+  assert.equal(statusFor({ start: "", end: "2026-12-30" }, now), "open");
 });

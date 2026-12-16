@@ -13,7 +13,7 @@ KST = timezone(timedelta(hours=9))
 FIELDS = (
     "source", "source_id", "title", "organization", "fields", "eligibility",
     "regions", "amount", "start", "end", "official_url", "apply_url",
-    "checked_on", "conditions", "ad_reviewed", "added_on",
+    "checked_on", "conditions", "ad_reviewed", "added_on", "end_note",
 )
 TOPICS = (
     "사회복지", "청소년", "장애인", "아동", "노인", "가족·여성",
@@ -97,6 +97,11 @@ def normalize(raw):
     row["added_on"] = row["added_on"] or row["checked_on"]
     if row["ad_reviewed"] not in ("", "yes"):
         raise ValueError("ad_reviewed는 비워 두거나 yes를 입력하세요.")
+    # end_note: 정해진 마감일이 없는 공고의 안내(예: 모집이 차면 마감). 카드에 그대로 나온다.
+    if row["end"]:
+        row["end_note"] = ""
+    if len(row["end_note"]) > 20:
+        raise ValueError("end_note는 20자 안으로 적어 주세요.")
     return row
 
 

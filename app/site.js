@@ -12,7 +12,8 @@ function deadline(value) {
 function statusFor(row, now = Date.now()) {
   if (!row.end) return "unknown";
   if (now > deadline(row.end)) return "closed";
-  if (!row.start) return row.path === "contests" ? "open" : "unknown";
+  // 게시된 뒤에 올리므로 마감일만 알고 시작일을 모르면 접수 중으로 본다.
+  if (!row.start) return "open";
   const start = Date.parse((row.start.includes("T") ? row.start + ":00" : row.start + "T00:00:00") + "+09:00");
   return now < start ? "soon" : "open";
 }
@@ -128,8 +129,8 @@ function isNew(row, now = Date.now()) {
   return Boolean(added) && (koreanDay(now) - Date.parse(added)) / 86400000 < NEW_DAYS;
 }
 
-function deadlineLabel(end, now = Date.now()) {
-  if (!end) return "마감일 원문 확인";
+function deadlineLabel(end, now = Date.now(), note = "") {
+  if (!end) return note || "마감일 원문 확인";
   const [date, time] = end.split("T");
   const [year, month, day] = date.split("-").map(Number);
   const thisYear = new Date(now + 9 * 3600000).getUTCFullYear();
@@ -179,7 +180,10 @@ function saveButton(row, onChange) {
 }
 
 function badge(row, status, now) {
-  if (status !== "open") return tag("span", states[status], "badge " + status);
+  if (status !== "open") {
+    const text = status === "unknown" && row.end_note ? "모집 중" : states[status];
+    return tag("span", text, "badge " + status);
+  }
   const days = daysLeft(row, now);
   return tag("span", days === 0 ? "오늘 마감" : "D-" + days, "badge open" + (days <= 3 ? " urgent" : ""));
 }
@@ -197,7 +201,7 @@ function card(row, now, onSave) {
   const regions = row.regions.split("|").filter(Boolean).join(" · ");
   const meta = tag("p", [row.organization, regions].filter(Boolean).join(" · "), "card-meta");
   const foot = tag("p", "", "card-foot");
-  foot.append(tag("span", deadlineLabel(row.end, now), "card-deadline"));
+  foot.append(tag("span", deadlineLabel(row.end, now, row.end_note), "card-deadline"));
   if (row.amount) foot.append(tag("span", row.amount, "card-amount"));
   article.append(top, heading, meta, foot);
   return article;

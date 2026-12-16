@@ -27,6 +27,8 @@ DATE = re.compile(r"(?:(20\d{2})\s*(?:[./-]|년)\s*)?(\d{1,2})\s*(?:[./-]|월)\s
 # 날짜 바로 뒤의 시각: .(월) 18시 / 17:00 / 오후5시
 CLOCK = re.compile(r"\s*\.?\s*(?:\([^)]{1,4}\)\s*)?(?:(오전|오후)\s*)?(\d{1,2})\s*(?::\s*(\d{2})|시)")
 PERIOD_WORDS = re.compile(r"(접수|신청|공모|모집|제출)\s*(기간|기한|일정|마감)|마감\s*일(자|시)?")
+# 부처 게시판 표의 "기간" 칸(2026-12-11 ~ 2026-12-18). 사업 기간과 헷갈리지 않게 출처마다 켠다.
+POSTED_PERIOD = re.compile(r"(?:^|\s)기간\s+(20\d{2}-\d{2}-\d{2})\s*~\s*(20\d{2}-\d{2}-\d{2})(?!\d)")
 DEADLINE_AFTER = re.compile(DATE.pattern + r"\s*\.?\s*(?:\([^)]{1,4}\)\s*)?(?:접수\s*)?마감")
 
 
@@ -74,6 +76,18 @@ def period(text, today):
             found = dates_in(match.group(0), today)
             single = found[0] if found else None
     return ("", stamp(single)) if single else ("", "")
+
+
+def posted_period(text):
+    """게시판 표의 "기간" 칸. 공고문에 적힌 접수 기간과 같은 것을 확인한 출처에만 쓴다."""
+    match = POSTED_PERIOD.search(text)
+    if not match:
+        return "", ""
+    try:
+        start, end = (date.fromisoformat(value) for value in match.groups())
+    except ValueError:
+        return "", ""
+    return (start.isoformat(), end.isoformat()) if start <= end else ("", "")
 
 
 def stamp(item):
@@ -209,10 +223,15 @@ def parse_items(payload, code, config, today, known=None, detail=None):
         elif not end and budget:
             budget -= 1
             try:
-                start, end = sensible(*period(detail(link), today), today)
+                text = detail(link.replace(*feed["detail_replace"]) if feed.get("detail_replace") else link)
+                found = period(text, today)
+                if not found[1] and feed.get("posted_period"):
+                    found = posted_period(text)
+                start, end = sensible(*found, today)
             except (OSError, ValueError):
                 start, end = "", ""
-        if end and end[:10] < today.isoformat():
+        # 마감된 공고는 새로 받지 않는다. 이미 올라온 공고는 마감일을 채워 "마감"으로 바뀌게 한다.
+        if end and end[:10] < today.isoformat() and not previous:
             continue
         if not end and posted and posted < today - timedelta(days=FRESH_DAYS):
             continue
