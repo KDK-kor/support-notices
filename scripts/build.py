@@ -754,10 +754,13 @@ def build(demo=False):
         shutil.copyfile(APP / filename, staging / filename)
     write(staging / "site.webmanifest", web_manifest())
     write(staging / "sw.js", service_worker(asset_version()))
-    home_head = noindex if demo else "\n".join(
-        filter(None, [verification_meta(os.environ), seo_head(url, "", HOME_TITLE, SITE_DESCRIPTION),
-                      structured_data(url)]))
     settings = read_json(DATA / "site.json")
+    # 검색엔진 확인 코드: data/site.json(google_site_verification 등)에 적거나 저장소 변수로 준다. 변수가 우선.
+    codes = {key: settings.get(key.lower(), "") for key, _ in VERIFICATIONS}
+    codes.update({key: os.environ[key] for key, _ in VERIFICATIONS if os.environ.get(key)})
+    home_head = noindex if demo else "\n".join(
+        filter(None, [verification_meta(codes), seo_head(url, "", HOME_TITLE, SITE_DESCRIPTION),
+                      structured_data(url)]))
     report = settings.get("report_url", "")
     if report and not re.fullmatch(r"https://[^\s\"'<>]+", report):
         raise ValueError("data/site.json의 report_url은 https 주소여야 합니다.")

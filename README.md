@@ -126,7 +126,7 @@ git push -u origin main
 | 저장소 변수 | 값 |
 | --- | --- |
 | `SITE_URL` | 선택. `https://도메인` 형식, 끝의 `/`는 없어도 됨 |
-| `NAVER_SITE_VERIFICATION` | 네이버 서치어드바이저 **HTML 태그** 확인 방식의 `content` 값 |
+| `NAVER_SITE_VERIFICATION` | 네이버 서치어드바이저 **HTML 태그** 확인 방식의 `content` 값. 저장소 변수 대신 `data/site.json`의 `naver_site_verification`에 적어도 된다(지금은 여기에 있음). |
 | `GOOGLE_SITE_VERIFICATION` | 구글 서치 콘솔 **HTML 태그** 확인 방식의 `content` 값 |
 
 1. 배포 후 [네이버 서치어드바이저](https://searchadvisor.naver.com/)에 사이트를 등록하고, HTML 태그의 `content` 값만 `NAVER_SITE_VERIFICATION`에 넣고 다시 배포한 뒤 소유 확인을 누릅니다. **요청 → 사이트맵 제출**에 `sitemap.xml`, **RSS 제출**에 `rss.xml` 주소를 넣습니다.
