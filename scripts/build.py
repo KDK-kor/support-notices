@@ -11,6 +11,7 @@ from email.utils import format_datetime
 from pathlib import Path
 from urllib.parse import urlencode
 
+import pages as info
 from catalog import KST, REGIONS, ROOT, TOPICS, merge_rows, normalize, notice_key, read_csv, read_json
 
 APP = ROOT / "app"
@@ -258,7 +259,7 @@ def page(title, description, body, base="./", verification="", page_id="", head=
 <nav class="site-nav" aria-label="주 메뉴"><a href="{base}weekly/">이번 주 마감</a><a href="{base}?saved=1">찜한 공고</a><button type="button" id="install-app" class="install-app" hidden>앱 설치</button></nav>
 </div></header>
 {body}
-<footer class="site-footer"><div class="frame"><strong>{SITE_NAME}</strong><p>신청과 문의는 각 주최 기관의 공식 공고를 확인해 주세요.</p>{report_link}</div></footer>
+<footer class="site-footer"><div class="frame"><strong>{SITE_NAME}</strong><p>신청과 문의는 각 주최 기관의 공식 공고를 확인해 주세요.</p>{report_link}<nav class="footer-nav" aria-label="사이트 안내"><a href="{base}about/">소개</a><a href="{base}privacy/"><strong>개인정보처리방침</strong></a></nav></div></footer>
 </body>
 </html>
 """
@@ -712,6 +713,16 @@ def build(demo=False):
     write(staging / "weekly" / "index.html", page(
         weekly_title, weekly_description, weekly(rows, now, url, ads), base="../", page_id="weekly",
         head=noindex if demo else seo_head(url, "weekly/", weekly_title, weekly_description), report=report))
+    # 소개·개인정보처리방침(광고 심사에 필요). 본문은 scripts/pages.py.
+    for path, title, description, body in (
+            ("about/", f"{SITE_NAME} 소개", "복지기관·비영리단체를 위한 지원사업·공모사업 모음 사이트 소개와 공고를 모으는 방법",
+             info.about(SITE_NAME, settings, len(sources))),
+            ("privacy/", f"개인정보처리방침 | {SITE_NAME}", f"{SITE_NAME} 개인정보처리방침",
+             info.privacy(SITE_NAME, settings))):
+        pages.append(path)
+        write(staging / path / "index.html", page(
+            title, description, body, base="../", page_id="info",
+            head=noindex if demo else seo_head(url, path, title, description), report=report))
     for row in rows:
         reviewed = (row["ad_reviewed"] == "yes"
                     and all(row[key] for key in ("eligibility", "regions", "amount", "end", "conditions")))

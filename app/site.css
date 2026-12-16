@@ -175,6 +175,17 @@ input::placeholder { color: #66727d; opacity: 1; }
 .report-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.2rem; margin-top: 2.2rem; padding: 1.1rem 1.25rem; border-radius: var(--radius); background: var(--accent-soft); }
 .report-box p { color: var(--ink); }
 .footer-link { font-size: .875rem; font-weight: 700; }
+.footer-nav { display: flex; gap: 1rem; font-size: .875rem; }
+.footer-nav a { color: var(--muted); }
+
+/* 소개·개인정보처리방침 */
+.prose { max-width: 46rem; line-height: 1.75; }
+.prose h1 { font-size: 1.6rem; margin-bottom: .8rem; }
+.prose h2 { font-size: 1.1rem; margin: 2rem 0 .6rem; }
+.prose p, .prose li { color: var(--ink); }
+.prose .lead { font-size: 1.02rem; color: var(--muted); }
+.prose ul { padding-left: 1.2rem; display: grid; gap: .35rem; }
+.prose a { text-decoration: underline; text-underline-offset: .15em; }
 
 /* 이번 주 마감 */
 .weekly-section { margin-top: 1.8rem; }
