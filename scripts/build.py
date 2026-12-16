@@ -259,7 +259,7 @@ def page(title, description, body, base="./", verification="", page_id="", head=
 <a class="skip" href="#main">본문으로 이동</a>
 <header class="site-header"><div class="frame header-inner">
 <a class="brand" href="{base}">{BRAND_MARK}<span>{SITE_NAME}</span></a>
-<nav class="site-nav" aria-label="주 메뉴"><a href="{base}weekly/">이번 주 마감</a><a href="{base}contests/">공모전</a><a href="{base}guide/">가이드</a><a href="{base}?saved=1">찜한 공고</a><button type="button" id="install-app" class="install-app" hidden>앱 설치</button></nav>
+<nav class="site-nav" aria-label="주 메뉴"><a href="{base}"><span class="nav-long">지원·</span>공모사업</a><a href="{base}weekly/">이번 주 마감</a><a href="{base}contests/">공모전</a><a href="{base}guide/">가이드</a><a href="{base}?saved=1">찜한 공고</a><button type="button" id="install-app" class="install-app" hidden>앱 설치</button></nav>
 </div></header>
 {body}
 <footer class="site-footer"><div class="frame"><strong>{SITE_NAME}</strong><p>신청과 문의는 각 주최 기관의 공식 공고를 확인해 주세요.</p>{report_link}<nav class="footer-nav" aria-label="사이트 안내"><a href="{base}about/">소개</a><a href="{base}guide/">실무 가이드</a><a href="{base}safety/">안전하게 이용하기</a><a href="{base}contact/">문의하기</a><a href="{base}terms/">이용약관</a><a href="{base}privacy/"><strong>개인정보처리방침</strong></a></nav></div></footer>
