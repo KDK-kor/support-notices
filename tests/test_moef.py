@@ -30,6 +30,13 @@ def page(rows, total=None, code="00"):
 
 
 class MoefTest(unittest.TestCase):
+    def test_title_decides_when_target_only_points_to_attachment(self):
+        vague = item(PBLANC_NM="2027년 장애인 문화예술 지원사업 공모", SPORT_TRGET_CN="※ 첨부된 공고문 확인")
+        self.assertEqual(len(moef.parse([vague], TODAY, "2026-12-15")), 1)
+        person = item(PBLANC_NM="2027년 장애인 문화예술 지원사업 공모",
+                      SPORT_TRGET_CN="만 19세 이상 등록 장애인 개인 예술인으로서 활동 실적이 있는 사람")
+        self.assertEqual(moef.parse([person], TODAY, "2026-12-15"), [])
+
     def test_keeps_only_confirmed_fields(self):
         row, = moef.parse([item()], TODAY, "2026-12-15")
         self.assertEqual(row["source"], "bojo")

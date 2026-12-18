@@ -14,7 +14,7 @@ from urllib.parse import parse_qsl, unquote, urlencode, urljoin, urlsplit
 from urllib.request import Request, urlopen
 
 from catalog import normalize, official_url
-from rules import EXCLUDES, INSTITUTIONS, text_only, topics_in
+from rules import EXCLUDES, INSTITUTIONS, PROGRAMS, text_only, topics_in
 
 ENDPOINT = "https://apis.data.go.kr/1051000/MoefOpenAPI2025/T_OPD_ASBS_PBNS_UNITY"
 PORTAL = "https://www.bojo.go.kr"
@@ -131,7 +131,10 @@ def parse(rows, today, checked_on, why=None, samples=None):
         if not fields:
             why["분야 단어 없음"] += 1
             continue
-        if not INSTITUTIONS.search(scope):
+        # 지원대상 칸에 "첨부된 공고문 확인"만 적힌 공고가 많다. 그때는 공고명이 기관 공모 표현이면 받는다.
+        target = get("SPORT_TRGET_CN")
+        unclear = not target or "공고문" in target or "첨부" in target
+        if not INSTITUTIONS.search(scope) and not (unclear and PROGRAMS.search(title)):
             why["기관 대상 아님"] += 1
             if samples is not None and len(samples) < 5:
                 samples.append(get("SPORT_TRGET_CN")[:60])
