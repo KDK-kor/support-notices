@@ -47,6 +47,7 @@ FIELD_SLUGS = {
     "사회복지": "welfare", "청소년": "youth", "장애인": "disability", "아동": "children",
     "노인": "elderly", "가족·여성": "family-women", "다문화": "multicultural",
     "문화예술": "arts", "디지털·IT": "digital", "지역공동체": "community",
+    "고용·일자리": "employment",
 }
 # 군산은 전북 페이지에 함께 보여 준다.
 REGION_SLUGS = {

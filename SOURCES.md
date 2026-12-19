@@ -54,7 +54,7 @@ e나라도움(gosims.go.kr)은 로그인 전용 신청 시스템이라 출처로
 | `kdissw` | 한국자활복지개발원 사업공고 (2026-12-15 추가) | 사회복지(자활) | [RSS](https://www.kdissw.or.kr/rss/board.es?mid=a10501040000&bid=0046)가 있으나 robots.txt가 사이트 전체를 막아 자동 수집하지 않음. 지역자활센터 대상 공모가 월 2~3건. 자활기업 창업자금처럼 개인·기업 대상은 제외 | 미확인 |
 | `mpva` | [국가보훈부 공지사항](https://www.mpva.go.kr/mpva/selectBbsNttList.do?bbsNo=15&key=76) (2026-12-16 추가) | 청소년·문화예술(보훈) | RSS 미확인. 첨부 공고문을 바로보기로 읽을 수 있음. 일부 공모는 `bojo`로도 수집됨 | 미확인 |
 | `mois` | 행정안전부 알립니다 (2026-12-19 추가) | 지역공동체(비영리민간단체·자원봉사) | [RSS](https://www.mois.go.kr/gpms/view/jsp/rss/rss.jsp?ctxCd=1001) (최근 25건, 날짜가 한글 표기) | 미확인 |
-| `moel` | 고용노동부 공지사항 (2026-12-19 추가) | 장애인·노인·여성 고용 관련 | [RSS](https://www.moel.go.kr/rss/notice.do) (최근 10건) | 미확인 |
+| `moel` | 고용노동부 공지사항 (2026-12-19 추가) | 고용·일자리 | [RSS](https://www.moel.go.kr/rss/notice.do) (최근 10건) | 미확인 |
 | `mafra` | 농림축산식품부 공지·공고 (2026-12-19 추가) | 지역공동체(농촌) | [RSS](https://www.mafra.go.kr/bbs/home/791/rssList.do?row=50) (요약이 `content:encoded` 칸에 있음) | 미확인 |
 | `mcee` | [기후에너지환경부 공지·공고](https://www.mcee.go.kr/home/web/board/list.do?menuId=10524&boardMasterId=39) (2026-12-19 추가, 옛 환경부) | 지역공동체(환경 민간단체) | RSS 없음. 매일 작업이 게시판 확인 | 미확인 |
 | `moe` | [교육부 공지사항](https://www.moe.go.kr/boardCnts/listRenew.do?boardID=333&m=020501&s=moe) (2026-12-19 추가) | 청소년·장애인(평생교육) | RSS 없음. 매일 작업이 게시판 확인 | 미확인 |
@@ -145,7 +145,7 @@ e나라도움(gosims.go.kr)은 로그인 전용 신청 시스템이라 출처로
 | `mogef` | 사용 | 링크의 jsessionid 제거, `bbtSn`으로 구분. 상세 페이지의 "기간" 칸에서 마감일 확인(2026-12-17 공고문 4건과 일치) |
 | `mcst` | 사용 | RSS 요약이 비어 있어 제목만으로 선별 |
 | `mois` | 사용 (2026-12-19) | `nttId`로 구분. 분야 단어와 기관 단어가 모두 있는 글만 받음. 첫 수집 때 조건에 맞는 공고 0건 |
-| `moel` | 사용 (2026-12-19) | `bbs_seq`로 구분. 취업·훈련 위탁기관 모집은 사이트 분야에 없어 받지 않음. 첫 수집 때 0건 |
+| `moel` | 사용 (2026-12-19) | `bbs_seq`로 구분. 취업·심리지원 위탁 운영기관 모집은 `고용·일자리` 분야로 받음(사용자가 2026-12-19에 요청). 마감일이 첨부 공고문에만 있어 CSV에 같은 `source_id`로 채움 |
 | `mafra` | 사용 (2026-12-19) | 글 번호가 주소 경로에 있어 경로 전체를 `source_id`로 씀. 첫 수집 때 0건 |
 | `ncrc` | 사용 | 상대 링크라 `base` 지정. 상세 페이지의 "신청기간"으로 마감일 확인 |
 | `beautifulfund` | 사용 | 제목에 접수 마감일이 적힘. 개인 지원 사업이 섞여 있어 기관 단어가 있는 글만 받음. robots.txt가 AI 크롤러(ClaudeBot 등)를 막으므로 상세 페이지는 열지 않음 |
