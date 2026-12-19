@@ -99,6 +99,16 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(row["fields"], "아동")
         self.assertEqual(row["end"], "")
 
+    def test_korean_dates_and_content_summaries(self):
+        old = ("<item><title>2027년 비영리민간단체 공익활동 지원사업 공모</title><link>https://example.org/n?id=3</link>"
+               "<pubDate>화, 18 8월 2026 18:54:53 KST</pubDate></item>")
+        self.assertEqual(feeds.parse_items(channel(old), "demo", config(id="id"), TODAY), [])
+        body = ("<item xmlns:content='http://purl.org/rss/1.0/modules/content/'><title>2027년 노인 지원사업 공모</title>"
+                "<link>https://example.org/n?id=4</link><pubDate>월, 14 12월 2026 09:00:00 KST</pubDate>"
+                "<content:encoded><![CDATA[비영리법인 대상. 접수기간: 2026. 12. 14. ~ 12. 30.]]></content:encoded></item>")
+        row, = feeds.parse_items(channel(body), "demo", config(id="id"), TODAY)
+        self.assertEqual(row["end"], "2026-12-30")
+
     def test_reads_detail_page_only_when_needed(self):
         payload = channel(item("2027년 노인 지원사업 수행기관 모집", "https://example.org/n?id=1"))
         opened = []

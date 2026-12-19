@@ -370,5 +370,62 @@
     "name": "경상북도 경주시",
     "mode": "csv",
     "url": "https://www.gyeongju.go.kr/open_content/ko/page.do?mnu_uid=423"
+  },
+  "mois": {
+    "name": "행정안전부",
+    "mode": "rss",
+    "url": "https://www.mois.go.kr/frt/bbs/type013/commonSelectBoardList.do?bbsId=BBSMSTR_000000000006",
+    "feed": {
+      "url": "https://www.mois.go.kr/gpms/view/jsp/rss/rss.jsp?ctxCd=1001",
+      "fields": [],
+      "id": "nttId",
+      "detail": true
+    }
+  },
+  "moel": {
+    "name": "고용노동부",
+    "mode": "rss",
+    "url": "https://www.moel.go.kr/news/notice/noticeList.do",
+    "feed": {
+      "url": "https://www.moel.go.kr/rss/notice.do",
+      "fields": [],
+      "id": "bbs_seq",
+      "detail": true
+    }
+  },
+  "mafra": {
+    "name": "농림축산식품부",
+    "mode": "rss",
+    "url": "https://www.mafra.go.kr/home/5108/subview.do",
+    "feed": {
+      "url": "https://www.mafra.go.kr/bbs/home/791/rssList.do?row=50",
+      "fields": [],
+      "detail": true
+    }
+  },
+  "mcee": {
+    "name": "기후에너지환경부",
+    "mode": "csv",
+    "url": "https://www.mcee.go.kr/home/web/board/list.do?menuId=10524&boardMasterId=39"
+  },
+  "moe": {
+    "name": "교육부",
+    "mode": "csv",
+    "url": "https://www.moe.go.kr/boardCnts/listRenew.do?boardID=333&m=020501&s=moe"
+  },
+  "unikorea": {
+    "name": "통일부",
+    "mode": "csv",
+    "url": "https://www.unikorea.go.kr/web/unikorea/bbs/bbs_0000000000000001"
+  },
+  "moj": {
+    "name": "법무부",
+    "mode": "csv",
+    "url": "https://www.moj.go.kr/moj/223/subview.do"
+  },
+  "forest": {
+    "name": "산림청",
+    "mode": "csv",
+    "url": "https://www.forest.go.kr/kfsweb/cop/bbs/selectBoardList.do?bbsId=BBSMSTR_1032&mn=NKFS_04_01_02"
   }
 }

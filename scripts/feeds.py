@@ -20,6 +20,8 @@ MAX_BYTES = 5 * 1024 * 1024
 DETAIL_LIMIT = 10        # 출처 하나당 하루에 여는 상세 페이지 수
 OLDEST_DAYS = 90         # 이보다 오래된 RSS 글은 보지 않는다
 FRESH_DAYS = 45          # 마감일을 모르는 공고는 게시 후 이 기간만 둔다
+SUMMARY_CHARS = 2000     # RSS 요약에서 읽는 글자 수(저장하지 않고 선별·날짜 찾기에만 쓴다)
+CONTENT = "{http://purl.org/rss/1.0/modules/content/}encoded"
 PREFIX = re.compile(r"^\s*\[(공고|안내|모집|공지|공모)\]\s*")
 
 # 날짜: 2026. 12. 14 / 2026-12-14 / 2026년 12월 14일 / (연도 생략) 12. 24
@@ -113,7 +115,14 @@ def posted_on(item):
         return parsedate_to_datetime(raw).astimezone(KST).date()
     except (TypeError, ValueError):
         match = re.match(r"(\d{4})-(\d{2})-(\d{2})", raw)
-        return date(*map(int, match.groups())) if match else None
+        if match:
+            return date(*map(int, match.groups()))
+        # 행정안전부처럼 한글로 적은 날짜: "금, 18 12월 2026 18:54:53 KST"
+        match = re.search(r"(\d{1,2})\s+(\d{1,2})월\s+(20\d{2})", raw)
+        try:
+            return date(int(match[3]), int(match[2]), int(match[1])) if match else None
+        except ValueError:
+            return None
 
 
 def notice_link(raw, feed):
@@ -205,7 +214,7 @@ def parse_items(payload, code, config, today, known=None, detail=None):
         posted = posted_on(item)
         if posted and posted < today - timedelta(days=OLDEST_DAYS):
             continue
-        summary = text_only(item.findtext("description"))
+        summary = text_only(item.findtext("description") or item.findtext(CONTENT))[:SUMMARY_CHARS]
         fields = topics_in(title) or list(feed.get("fields", []))
         if not fields or EXCLUDES.search(title) or not PROGRAMS.search(title):
             continue
