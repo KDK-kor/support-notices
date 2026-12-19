@@ -10,6 +10,8 @@
 | 군산시 | [고시공고](https://eminwon.gunsan.go.kr/emwp/jsp/ofr/OfrNotAncmtLSub.jsp?not_ancmt_se_code=01,02,03,04,05) · [시정소식](https://www.gunsan.go.kr/main/m140) | 해당 게시판용 공개 API·RSS 미확인. [시정소식 공고 사례](https://www.gunsan.go.kr/main/m140/view/9833749?s_field=title)에 공공누리 4유형(출처 표시·상업 이용 금지·변경 금지) 명시. 게시물별 조건 확인. CSV 관리. | 공고 번호·주최 부서·실제 신청 지역·일정·자격과 금액. 일부 값은 공식 첨부에 있어 별도 확인 필요. 이번 버전 등록 공고 없음. |
 | 전주시 | [고시·공고](https://www.jeonju.go.kr/planweb/board/list.9is?boardUid=9be517a7914528ce01930aa3ddc26cf0&contentUid=ff8080818990c349018b041a879f395a) | 해당 게시판용 공개 API·RSS 미확인. [등록 공고](https://www.jeonju.go.kr/planweb/board/view.9is?boardUid=9be517a7914528ce01930aa3ddc26cf0&contentUid=ff8080818990c349018b041a879f395a&dataUid=969c0221d9ae47f09cd0012eca8b47ba)에 공공누리 4유형 명시. 확인한 신청 사실과 공식 링크만 CSV에 등록. | 공고 번호·기관 자격·지역·접수 일자와 시각·방문 접수 조건. 기관당 지원 규모는 원문 확인. |
 | 성남시(`seongnam`, 2026-12-15 추가) | [배움숲 공지사항](https://learning.seongnam.go.kr/index.do?menu_id=00003220) | 공개 API·RSS 미확인. 시청 미래교육과의 장애인 평생학습 공모가 올라옴. 강좌·강사 모집 글이 섞여 있어 공모만 골라 CSV 관리. | 사업명·지원대상(성남시 소재 기관)·기관당 지원금액·접수 기간과 마감 시각·접수 방법. |
+| 서울 구로구(`guro`, 2026-12-19 추가) | [고시공고](https://www.guro.go.kr/www/selectBbsNttList.do?bbsNo=663&key=1791) | 공개 API·RSS 미확인. robots.txt는 검색과 일부 첨부 폴더만 막음. NABIS 목록에서 발견한 공고를 게시판 제목 검색으로 찾아 CSV 관리. | 공고 번호·접수 기간과 시각·접수 방법. 신청 자격·모집 분야는 첨부 공고문 미리보기(문서뷰어)에서 확인. |
+| 경북 경주시(`gyeongju`, 2026-12-19 추가) | [고시/공고](https://www.gyeongju.go.kr/open_content/ko/page.do?mnu_uid=423) | 공개 API·RSS 미확인. robots.txt는 이 게시판을 허용. NABIS 목록에서 발견한 공고를 게시판 제목 검색으로 찾아 CSV 관리. | 지원 대상·공동체당 지원 금액·접수 기간과 시각·접수 방법이 본문에 있음. |
 
 기업마당 인증키가 발급되기 전에는 CSV의 실제 공고 두 건으로 사이트를 열 수 있습니다. 공식 RSS 명세에 맞춘 응답으로 수집과 정정·실패 처리를 검증했으며 인증을 거친 실시간 수집은 아직 실행하지 않았습니다.
 

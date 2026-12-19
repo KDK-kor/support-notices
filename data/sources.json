@@ -360,5 +360,15 @@
     "name": "함께걷는아이들",
     "mode": "csv",
     "url": "https://www.withu.or.kr/USR_main.asp??=News/Notice/list"
+  },
+  "guro": {
+    "name": "서울특별시 구로구",
+    "mode": "csv",
+    "url": "https://www.guro.go.kr/www/selectBbsNttList.do?bbsNo=663&key=1791"
+  },
+  "gyeongju": {
+    "name": "경상북도 경주시",
+    "mode": "csv",
+    "url": "https://www.gyeongju.go.kr/open_content/ko/page.do?mnu_uid=423"
   }
 }
