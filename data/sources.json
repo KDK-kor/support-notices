@@ -427,5 +427,15 @@
     "name": "산림청",
     "mode": "csv",
     "url": "https://www.forest.go.kr/kfsweb/cop/bbs/selectBoardList.do?bbsId=BBSMSTR_1032&mn=NKFS_04_01_02"
+  },
+  "ansan": {
+    "name": "경기도 안산시",
+    "mode": "csv",
+    "url": "https://www.ansan.go.kr/www/common/bbs/selectPageListBbs.do?bbs_code=B0214"
+  },
+  "bscf": {
+    "name": "부산문화재단",
+    "mode": "csv",
+    "url": "https://www.bscf.or.kr/view.do?no=1010"
   }
 }

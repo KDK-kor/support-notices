@@ -12,6 +12,7 @@
 | 성남시(`seongnam`, 2026-12-15 추가) | [배움숲 공지사항](https://learning.seongnam.go.kr/index.do?menu_id=00003220) | 공개 API·RSS 미확인. 시청 미래교육과의 장애인 평생학습 공모가 올라옴. 강좌·강사 모집 글이 섞여 있어 공모만 골라 CSV 관리. | 사업명·지원대상(성남시 소재 기관)·기관당 지원금액·접수 기간과 마감 시각·접수 방법. |
 | 서울 구로구(`guro`, 2026-12-19 추가) | [고시공고](https://www.guro.go.kr/www/selectBbsNttList.do?bbsNo=663&key=1791) | 공개 API·RSS 미확인. robots.txt는 검색과 일부 첨부 폴더만 막음. NABIS 목록에서 발견한 공고를 게시판 제목 검색으로 찾아 CSV 관리. | 공고 번호·접수 기간과 시각·접수 방법. 신청 자격·모집 분야는 첨부 공고문 미리보기(문서뷰어)에서 확인. |
 | 경북 경주시(`gyeongju`, 2026-12-19 추가) | [고시/공고](https://www.gyeongju.go.kr/open_content/ko/page.do?mnu_uid=423) | 공개 API·RSS 미확인. robots.txt는 이 게시판을 허용. NABIS 목록에서 발견한 공고를 게시판 제목 검색으로 찾아 CSV 관리. | 지원 대상·공동체당 지원 금액·접수 기간과 시각·접수 방법이 본문에 있음. |
+| 경기 안산시(`ansan`, 2026-12-20 추가) | [새소식](https://www.ansan.go.kr/www/common/bbs/selectPageListBbs.do?bbs_code=B0214) · [고시/공고](https://www.ansan.go.kr/www/common/bbs/selectPageListBbs.do?bbs_code=WWW13) | 공개 API·RSS 미확인. robots.txt 전체 허용. 확인한 글은 공공누리 3유형(출처 표시·변경 금지). 응답이 느려 내장 브라우저로 확인해 CSV 관리. | 분야별 지원 금액·신청 기간과 시각·접수 방법이 본문에 있음. 신청 자격은 첨부 공고문 미리보기에서 확인. |
 
 기업마당 인증키가 발급되기 전에는 CSV의 실제 공고 두 건으로 사이트를 열 수 있습니다. 공식 RSS 명세에 맞춘 응답으로 수집과 정정·실패 처리를 검증했으며 인증을 거친 실시간 수집은 아직 실행하지 않았습니다.
 
@@ -44,6 +45,7 @@ e나라도움(gosims.go.kr)은 로그인 전용 신청 시스템이라 출처로
 | `koddi` | 한국장애인개발원 일반공지 | 장애인 | 없음. 지정·위탁 성격이 많음 | [제4유형](https://www.koddi.or.kr/etc/sitemap_copyright_policy.jsp) |
 | `kead` | 한국장애인고용공단 부서공지 | 장애인 | 없음. 상세는 `bbsView.do?bbsCnId=<ID>&menuId=MENU0895` | [공공누리 안내](https://www.kead.or.kr/common/copyProtectionPolicy.do?menuId=MENU1424) |
 | `arte` | 한국문화예술교육진흥원 사업공모 | 문화예술(아동·노인·장애인 시설) | 없음. 2~7월 집중 | 공공누리 범위 내 자유이용 |
+| `bscf` | [부산문화재단 공모·참여 안내](https://www.bscf.or.kr/view.do?no=1010) (2026-12-20 추가) | 문화예술(부산) | RSS 미확인. robots.txt는 검색과 `/wcon/bbs/`만 막음. 예술인 개인 공모와 결과 글이 섞여 있어 단체·기관·시설 대상만 등록 | 미확인 |
 | `kdac` | 한국장애인문화예술원 사업공고 | 문화예술·장애인 | 없음 | [1유형 표시 자료만](https://kdac.or.kr/contents/view?contentsNo=15&level=2&menuNo=22) |
 | `arko` | 한국문화예술위원회 공모 | 문화예술 | 없음. 개인 예술인 공모가 섞여 있어 단체 대상만 등록. 지역문화재단 공모는 [NCAS](https://www.ncas.or.kr/support/main/list?menuNo=300104)에서 확인 | [1유형 외 무단 복제 금지](https://www.arko.or.kr/common/guide/copyright) |
 | `rcs` | 지역문화진흥원 공모소식 | 문화예술·지역공동체 | 없음 | 정책 없음 |
