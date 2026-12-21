@@ -437,5 +437,10 @@
     "name": "부산문화재단",
     "mode": "csv",
     "url": "https://www.bscf.or.kr/view.do?no=1010"
+  },
+  "bsseogu": {
+    "name": "부산광역시 서구",
+    "mode": "csv",
+    "url": "https://www.bsseogu.go.kr/index.bsseogu?menuCd=DOM_000000103001013000"
   }
 }

@@ -13,6 +13,7 @@
 | 서울 구로구(`guro`, 2026-12-19 추가) | [고시공고](https://www.guro.go.kr/www/selectBbsNttList.do?bbsNo=663&key=1791) | 공개 API·RSS 미확인. robots.txt는 검색과 일부 첨부 폴더만 막음. NABIS 목록에서 발견한 공고를 게시판 제목 검색으로 찾아 CSV 관리. | 공고 번호·접수 기간과 시각·접수 방법. 신청 자격·모집 분야는 첨부 공고문 미리보기(문서뷰어)에서 확인. |
 | 경북 경주시(`gyeongju`, 2026-12-19 추가) | [고시/공고](https://www.gyeongju.go.kr/open_content/ko/page.do?mnu_uid=423) | 공개 API·RSS 미확인. robots.txt는 이 게시판을 허용. NABIS 목록에서 발견한 공고를 게시판 제목 검색으로 찾아 CSV 관리. | 지원 대상·공동체당 지원 금액·접수 기간과 시각·접수 방법이 본문에 있음. |
 | 경기 안산시(`ansan`, 2026-12-20 추가) | [새소식](https://www.ansan.go.kr/www/common/bbs/selectPageListBbs.do?bbs_code=B0214) · [고시/공고](https://www.ansan.go.kr/www/common/bbs/selectPageListBbs.do?bbs_code=WWW13) | 공개 API·RSS 미확인. robots.txt 전체 허용. 확인한 글은 공공누리 3유형(출처 표시·변경 금지). 응답이 느려 내장 브라우저로 확인해 CSV 관리. | 분야별 지원 금액·신청 기간과 시각·접수 방법이 본문에 있음. 신청 자격은 첨부 공고문 미리보기에서 확인. |
+| 부산 서구(`bsseogu`, 2026-12-21 추가) | [고시공고](https://www.bsseogu.go.kr/index.bsseogu?menuCd=DOM_000000103001013000) | 공개 API·RSS 미확인. robots.txt는 Googlebot에만 일부를 막음. 목록은 새올 전자민원(eminwon.bsseogu.go.kr) 화면을 불러오며, 상세는 `not_ancmt_mgt_no`를 넣은 주소로 열림. 복지넷에서 발견한 공고를 제목 검색으로 찾아 CSV 관리. | 공고 번호·공고 기간·접수 기간·접수 방법이 본문에 있음. 신청 자격은 첨부(hwpx)에만 있고 바로보기 없음. |
 
 기업마당 인증키가 발급되기 전에는 CSV의 실제 공고 두 건으로 사이트를 열 수 있습니다. 공식 RSS 명세에 맞춘 응답으로 수집과 정정·실패 처리를 검증했으며 인증을 거친 실시간 수집은 아직 실행하지 않았습니다.
 
