@@ -56,5 +56,10 @@ class MergeTest(unittest.TestCase):
         self.assertEqual(merged["end"], "2026-12-24")
 
 
+    def test_gunsan_region_becomes_jeonbuk(self):
+        row = notice("gunsan", "9", "군산 경로당 지원", regions="군산|전북")
+        self.assertEqual(row["regions"], "전북")
+
+
 if __name__ == "__main__":
     unittest.main()

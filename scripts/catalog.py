@@ -21,8 +21,10 @@ TOPICS = (
 )
 REGIONS = (
     "전국", "서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종",
-    "경기", "강원", "충북", "충남", "전북", "군산", "전남", "경북", "경남", "제주",
+    "경기", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주",
 )
+# 예전에 따로 두었던 지역 이름은 시·도로 바꿔 받는다(군산은 전북).
+REGION_ALIASES = {"군산": "전북"}
 
 
 def read_json(path):
@@ -75,6 +77,8 @@ def normalize(raw):
         raise ValueError("source는 영문 소문자, 숫자, 하이픈, 밑줄을 사용하세요.")
     for key, options in (("fields", TOPICS), ("regions", REGIONS)):
         values = [part.strip() for part in row[key].split("|") if part.strip()]
+        if key == "regions":
+            values = [REGION_ALIASES.get(part, part) for part in values]
         if any(part not in options for part in values):
             raise ValueError(f"{key} 값은 {', '.join(options)} 중에서 골라 주세요.")
         row[key] = "|".join(dict.fromkeys(values))
