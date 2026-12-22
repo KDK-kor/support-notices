@@ -442,5 +442,15 @@
     "name": "부산광역시 서구",
     "mode": "csv",
     "url": "https://www.bsseogu.go.kr/index.bsseogu?menuCd=DOM_000000103001013000"
+  },
+  "gangjin": {
+    "name": "전남광주통합특별시 강진군",
+    "mode": "csv",
+    "url": "https://www.gangjin.go.kr/www/government/notice/gosi"
+  },
+  "mokpo": {
+    "name": "전남광주통합특별시 목포시",
+    "mode": "csv",
+    "url": "https://www.mokpo.go.kr/www/mokpo_news/notification/public_notice"
   }
 }

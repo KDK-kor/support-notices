@@ -14,6 +14,8 @@
 | 경북 경주시(`gyeongju`, 2026-12-19 추가) | [고시/공고](https://www.gyeongju.go.kr/open_content/ko/page.do?mnu_uid=423) | 공개 API·RSS 미확인. robots.txt는 이 게시판을 허용. NABIS 목록에서 발견한 공고를 게시판 제목 검색으로 찾아 CSV 관리. | 지원 대상·공동체당 지원 금액·접수 기간과 시각·접수 방법이 본문에 있음. |
 | 경기 안산시(`ansan`, 2026-12-20 추가) | [새소식](https://www.ansan.go.kr/www/common/bbs/selectPageListBbs.do?bbs_code=B0214) · [고시/공고](https://www.ansan.go.kr/www/common/bbs/selectPageListBbs.do?bbs_code=WWW13) | 공개 API·RSS 미확인. robots.txt 전체 허용. 확인한 글은 공공누리 3유형(출처 표시·변경 금지). 응답이 느려 내장 브라우저로 확인해 CSV 관리. | 분야별 지원 금액·신청 기간과 시각·접수 방법이 본문에 있음. 신청 자격은 첨부 공고문 미리보기에서 확인. |
 | 부산 서구(`bsseogu`, 2026-12-21 추가) | [고시공고](https://www.bsseogu.go.kr/index.bsseogu?menuCd=DOM_000000103001013000) | 공개 API·RSS 미확인. robots.txt는 Googlebot에만 일부를 막음. 목록은 새올 전자민원(eminwon.bsseogu.go.kr) 화면을 불러오며, 상세는 `not_ancmt_mgt_no`를 넣은 주소로 열림. 복지넷에서 발견한 공고를 제목 검색으로 찾아 CSV 관리. | 공고 번호·공고 기간·접수 기간·접수 방법이 본문에 있음. 신청 자격은 첨부(hwpx)에만 있고 바로보기 없음. |
+| 전남광주 강진군(`gangjin`, 2026-12-22 추가) | [고시/공고](https://www.gangjin.go.kr/www/government/notice/gosi) | 공개 API·RSS 미확인. robots.txt는 응답 시간 초과로 확인하지 못함. 첨부 바로보기가 있어 자격까지 확인 가능. CSV 관리. | 글마다 공공누리 표시(확인한 글은 제1유형) |
+| 전남광주 목포시(`mokpo`, 2026-12-22 추가) | [고시/공고](https://www.mokpo.go.kr/www/mokpo_news/notification/public_notice) | 공개 API·RSS 미확인. robots.txt는 이 게시판을 허용. 첨부 바로보기가 없어 본문에 있는 것만 확인. CSV 관리. | 이용 조건 미확인 |
 
 기업마당 인증키가 발급되기 전에는 CSV의 실제 공고 두 건으로 사이트를 열 수 있습니다. 공식 RSS 명세에 맞춘 응답으로 수집과 정정·실패 처리를 검증했으며 인증을 거친 실시간 수집은 아직 실행하지 않았습니다.
 
@@ -107,7 +109,7 @@ e나라도움(gosims.go.kr)은 로그인 전용 신청 시스템이라 출처로
 | `jeonnam-gwangju` | 전남광주통합특별시(2026-07-01 출범) | 구 전남 [RSS](https://www.jeonnam.go.kr/J0203/boardRss.do) | 표시 없음 |
 | `daejeon` | 대전 | 없음 | 표시 없음 |
 | `ulsan` | 울산(수탁기관 모집 포함) | 없음 | 표시 없음 |
-| `sejong` | 세종 | 없음 | 표시 없음 |
+| `sejong` | 세종 | 없음(2026-12-22 robots.txt가 일반 로봇 전체를 막는 것을 확인) | 표시 없음 |
 | `gyeonggi` | 경기 | 없음(목록 AJAX) | 제3유형 |
 | `gangwon` | 강원 | [RSS](https://state.gwd.go.kr/portal/bulletin/notification?mode=rss) (상대 링크) | 표시 없음 |
 | `chungbuk` | 충북 공익활동 지원사업 | 없음 | 1유형만 자유이용 |
@@ -127,7 +129,7 @@ e나라도움(gosims.go.kr)은 로그인 전용 신청 시스템이라 출처로
 - [한국지역아동센터연합회 외부 연계사업](https://www.hjy.kr/user/business02.php): 약관상 복제 금지
 - [서울 사회적경제 포털](https://sehub.net/archives/category/alarm/opencat) ([RSS](https://sehub.net/archives/category/alarm/opencat/feed))
 - [국가문화예술지원시스템 NCAS](https://www.ncas.or.kr/support/main/list?menuNo=300104): 지역문화재단 공모
-- [커먼즈 공모 모아 보기](https://ngocommons.com/grants) (2026-12-15 추가): 정부·지자체·민간 재단 공모를 모아 마감순으로 보여 주며, 공고마다 원 기관 링크("공고 보기")가 있습니다. 접수 중·예정 약 40건. robots.txt 전체 허용, 이용약관 없음. 처음 보는 재단(인권재단 사람, 환경재단, 우천복지재단, 아이들과미래재단, 대한사회복지회, 숲과나눔, 부천희망재단 등)을 찾는 데 특히 쓸모가 있습니다
+- [커먼즈 공모 모아 보기](https://ngocommons.com/grants) (2026-12-15 추가): 정부·지자체·민간 재단 공모를 모아 마감순으로 보여 주며, 공고마다 원 기관 링크("공고 보기")가 있습니다. 접수 중·예정 약 40건. robots.txt 전체 허용, 이용약관 없음. 처음 보는 재단(인권재단 사람, 환경재단, 우천복지재단, 아이들과미래재단, 대한사회복지회, 숲과나눔, 부천희망재단 등)을 찾는 데 특히 쓸모가 있습니다 **2026-12-22 확인: 2026-12-21부터 robots.txt가 ClaudeBot 등을 막아 더 열지 않습니다.**
 - [한국장애인복지관협회 후원배분](https://www.kawid.or.kr/kawid/bbs/board.php?bo_table=bo_08): 기업·재단의 물품·사업비 배분 안내가 월 1~3건. 대부분 다른 재단 공모를 다시 알리는 글이라 원 재단 공고를 출처로 답니다. RSS 막힘, robots.txt 없음
 - [경기복지재단 공지](https://ggwf.gg.go.kr/archives/category/gfnews/gfnotice): 가끔 기관 대상 모집(AI복지 실증 참여기관 등)
 - [서울시복지재단 재단소식](https://www.welfare.seoul.kr/web/contents/communication1-1.do): 공모 전용 게시판이 없고 세미나·채용이 대부분. 사업비 공모는 드묾
