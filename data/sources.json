@@ -642,5 +642,20 @@
     "name": "경상북도 영주시",
     "mode": "csv",
     "url": "https://eminwon.yeongju.go.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectListOfrNotAncmt&methodnm=selectListOfrNotAncmtHomepage&homepage_pbs_yn=Y&subCheck=Y&ofr_pageSize=10&not_ancmt_se_code=01,02,03,04,05,06,07&initValue=Y&countYn=Y&list_gubun=A"
+  },
+  "saha": {
+    "name": "부산광역시 사하구",
+    "mode": "csv",
+    "url": "https://eminwon.saha.go.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectListOfrNotAncmt&methodnm=selectListOfrNotAncmtHomepage&homepage_pbs_yn=Y&subCheck=Y&ofr_pageSize=10&not_ancmt_se_code=01,02,03,04,05,06,07&initValue=Y&countYn=Y&list_gubun=A"
+  },
+  "hamyang": {
+    "name": "경상남도 함양군",
+    "mode": "csv",
+    "url": "https://eminwon.hygn.go.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectListOfrNotAncmt&methodnm=selectListOfrNotAncmtHomepage&homepage_pbs_yn=Y&subCheck=Y&ofr_pageSize=10&not_ancmt_se_code=01,02,03,04,05,06,07&initValue=Y&countYn=Y&list_gubun=A"
+  },
+  "gwangyang": {
+    "name": "전남광주통합특별시 광양시",
+    "mode": "csv",
+    "url": "https://gwangyang.go.kr/saeol/gosi.es?mid=a10909020000&type_code=02,04"
   }
 }
