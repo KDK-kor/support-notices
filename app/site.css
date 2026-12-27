@@ -1,3 +1,7 @@
+/* 페이퍼로지(SIL OFL): https://freesentation.blog/paperlogyfont */
+@font-face { font-family: "Paperlogy"; src: url("https://cdn.jsdelivr.net/gh/Freesentation/paperlogy@8ef35f53b318c7ca914c52b1b382b9a8bad07a61/woff2/Paperlogy-4Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Paperlogy"; src: url("https://cdn.jsdelivr.net/gh/Freesentation/paperlogy@8ef35f53b318c7ca914c52b1b382b9a8bad07a61/woff2/Paperlogy-7Bold.woff2") format("woff2"); font-weight: 600 799; font-display: swap; }
+@font-face { font-family: "Paperlogy"; src: url("https://cdn.jsdelivr.net/gh/Freesentation/paperlogy@8ef35f53b318c7ca914c52b1b382b9a8bad07a61/woff2/Paperlogy-9Black.woff2") format("woff2"); font-weight: 800 900; font-display: swap; }
 :root {
   color-scheme: light;
   --paper: #fff;
@@ -12,7 +16,7 @@
   --white: #fff;
   --radius: 14px;
   --title-font: "Noto Serif KR", "AppleMyungjo", "Nanum Myeongjo", "Batang", serif;
-  font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  font-family: "Paperlogy", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   line-height: 1.6;
 }
 *, *::before, *::after { box-sizing: border-box; }
