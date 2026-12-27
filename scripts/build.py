@@ -29,7 +29,8 @@ SITE_ALTERNATE_NAMES = ["복지공모모아", "bokjigongmo"]
 THEME_COLOR = "#243b53"
 # app/에서 그대로 복사하는 파일. 로고 원본은 logo.svg.
 STATIC_FILES = ("site.css", "site.js", "favicon.ico", "favicon.png", "favicon.svg", "logo.svg",
-                "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable.png", "og-image.png")
+                "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable.png", "og-image.png",
+                "paperlogy-regular.woff2", "paperlogy-bold.woff2", "paperlogy-black.woff2", "paperlogy-OFL.txt")
 BRAND_MARK = ('<svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">'
               '<rect width="64" height="64" rx="14" fill="#243b53"/>'
               '<rect x="14" y="12" width="30" height="40" rx="4" fill="#fff"/>'
@@ -168,7 +169,7 @@ self.addEventListener("fetch", event => {{
     return;
   }}
   event.respondWith(caches.match(request).then(saved => saved || fetch(request).then(response => {{
-    if (response.ok && /[.](css|js|png|svg|ico|webmanifest)$/.test(url.pathname)) {{
+    if (response.ok && /[.](css|js|png|svg|ico|webmanifest|woff2)$/.test(url.pathname)) {{
       const copy = response.clone();
       caches.open(CACHE).then(cache => cache.put(request, copy));
     }}
