@@ -657,5 +657,10 @@
     "name": "전남광주통합특별시 광양시",
     "mode": "csv",
     "url": "https://gwangyang.go.kr/saeol/gosi.es?mid=a10909020000&type_code=02,04"
+  },
+  "oka": {
+    "name": "재외동포청",
+    "mode": "csv",
+    "url": "https://www.oka.go.kr/web/board/brdList.do?menu_cd=000017"
   }
 }

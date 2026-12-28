@@ -97,6 +97,7 @@ e나라도움(gosims.go.kr)은 로그인 전용 신청 시스템이라 출처로
 | `khnp` | 한국수력원자력 공모·이벤트 | 사회복지·지역사회 | 없음. 2월 수행기관 모집 | [1유형 외 협의](https://www.khnp.co.kr/main/contents.do?key=406) |
 | `kdissw` | 한국자활복지개발원 사업공고 (2026-12-15 추가) | 사회복지(자활) | [RSS](https://www.kdissw.or.kr/rss/board.es?mid=a10501040000&bid=0046)가 있으나 robots.txt가 사이트 전체를 막아 자동 수집하지 않음. 지역자활센터 대상 공모가 월 2~3건. 자활기업 창업자금처럼 개인·기업 대상은 제외 | 미확인 |
 | `mpva` | [국가보훈부 공지사항](https://www.mpva.go.kr/mpva/selectBbsNttList.do?bbsNo=15&key=76) (2026-12-16 추가) | 청소년·문화예술(보훈) | RSS 미확인. 첨부 공고문을 바로보기로 읽을 수 있음. 일부 공모는 `bojo`로도 수집됨 | 미확인 |
+| `oka` | [재외동포청 공지사항](https://www.oka.go.kr/web/board/brdList.do?menu_cd=000017) (2026-12-28 추가) | 다문화·아동(재외동포) | RSS 미확인. 본문에 사업금액·신청 기간이 있고, 신청 자격은 보조금통합포털 공모정보에서 확인. 분야 표시가 "행정/통일/외교"라 `bojo` 자동 수집에는 들어오지 않음 | 공공누리 제1유형 표시가 붙은 저작물만 출처 표시 후 자유 이용. 공고 글에는 표시 없음 |
 | `mois` | 행정안전부 알립니다 (2026-12-19 추가) | 지역공동체(비영리민간단체·자원봉사) | [RSS](https://www.mois.go.kr/gpms/view/jsp/rss/rss.jsp?ctxCd=1001) (최근 25건, 날짜가 한글 표기) | 미확인 |
 | `moel` | 고용노동부 공지사항 (2026-12-19 추가) | 고용·일자리 | [RSS](https://www.moel.go.kr/rss/notice.do) (최근 10건) | 미확인 |
 | `mafra` | 농림축산식품부 공지·공고 (2026-12-19 추가) | 지역공동체(농촌) | [RSS](https://www.mafra.go.kr/bbs/home/791/rssList.do?row=50) (요약이 `content:encoded` 칸에 있음) | 미확인 |
