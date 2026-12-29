@@ -662,5 +662,15 @@
     "name": "재외동포청",
     "mode": "csv",
     "url": "https://www.oka.go.kr/web/board/brdList.do?menu_cd=000017"
+  },
+  "busanjin": {
+    "name": "부산광역시 부산진구",
+    "mode": "csv",
+    "url": "https://eminwon.busanjin.go.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectListOfrNotAncmt&methodnm=selectListOfrNotAncmtHomepage&homepage_pbs_yn=Y&subCheck=Y&ofr_pageSize=10&not_ancmt_se_code=01,02,03,04,05,06,07&initValue=Y&countYn=Y&list_gubun=A"
+  },
+  "gyeongsan": {
+    "name": "경상북도 경산시",
+    "mode": "csv",
+    "url": "https://eminwon.gbgs.go.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectListOfrNotAncmt&methodnm=selectListOfrNotAncmtHomepage&homepage_pbs_yn=Y&subCheck=Y&ofr_pageSize=10&not_ancmt_se_code=01,02,03,04,05,06,07&initValue=Y&countYn=Y&list_gubun=A"
   }
 }
