@@ -707,5 +707,25 @@
     "name": "경기도 안양시",
     "mode": "csv",
     "url": "https://eminwon.anyang.go.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectListOfrNotAncmt&methodnm=selectListOfrNotAncmtHomepage&homepage_pbs_yn=Y&subCheck=Y&ofr_pageSize=10&not_ancmt_se_code=01,02,03,04,05,06,07&initValue=Y&countYn=Y&list_gubun=A"
+  },
+  "suyeong": {
+    "name": "부산광역시 수영구",
+    "mode": "csv",
+    "url": "https://eminwon.suyeong.go.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectListOfrNotAncmt&methodnm=selectListOfrNotAncmtHomepage&homepage_pbs_yn=Y&subCheck=Y&ofr_pageSize=10&not_ancmt_se_code=01,02,03,04,05,06,07&initValue=Y&countYn=Y&list_gubun=A"
+  },
+  "sasang": {
+    "name": "부산광역시 사상구",
+    "mode": "csv",
+    "url": "https://eminwon.sasang.go.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectListOfrNotAncmt&methodnm=selectListOfrNotAncmtHomepage&homepage_pbs_yn=Y&subCheck=Y&ofr_pageSize=10&not_ancmt_se_code=01,02,03,04,05,06,07&initValue=Y&countYn=Y&list_gubun=A"
+  },
+  "michuhol": {
+    "name": "인천광역시 미추홀구",
+    "mode": "csv",
+    "url": "https://eminwon.michuhol.go.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectListOfrNotAncmt&methodnm=selectListOfrNotAncmtHomepage&homepage_pbs_yn=Y&subCheck=Y&ofr_pageSize=10&not_ancmt_se_code=01,02,03,04,05,06,07&initValue=Y&countYn=Y&list_gubun=A"
+  },
+  "ulju": {
+    "name": "울산광역시 울주군",
+    "mode": "csv",
+    "url": "https://eminwon.ulju.ulsan.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?jndinm=OfrNotAncmtEJB&context=NTIS&method=selectListOfrNotAncmt&methodnm=selectListOfrNotAncmtHomepage&homepage_pbs_yn=Y&subCheck=Y&ofr_pageSize=10&not_ancmt_se_code=01,02,03,04,05,06,07&initValue=Y&countYn=Y&list_gubun=A"
   }
 }
