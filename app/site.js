@@ -230,6 +230,19 @@ function byDeadline(a, b) {
   return left === right ? a.title.localeCompare(b.title, "ko") : left - right;
 }
 
+// 제휴 광고 위치: 공고 4건 뒤에 첫 광고, 이후 공고 8건마다 하나. 공고가 4건보다 적으면 끝에 하나만 둔다.
+function withPartners(cards, ads, first = 4, every = 8) {
+  const items = [];
+  let used = 0;
+  cards.forEach((item, index) => {
+    items.push(item);
+    const count = index + 1;
+    if (used < ads.length && count >= first && (count - first) % every === 0) items.push(ads[used++]);
+  });
+  if (!used && cards.length && ads.length) items.push(ads[0]);
+  return items;
+}
+
 // 공고 카드 목록. 6건마다 광고 자리를 두고, 미리 넣어 둔 HTML 카드는 지우고 다시 그린다.
 function feed(results, ads) {
   results.replaceChildren();
@@ -246,16 +259,19 @@ function feed(results, ads) {
       results.append(place);
     }
   }
-  // 제휴 광고가 있으면 처음 6건 바로 뒤로 옮긴다(자바스크립트가 꺼져 있으면 목록 아래에 그대로 둔다).
-  const partner = document.querySelector(".partner-ad");
-  if (partner) chunks[0].after(partner);
+  // 제휴 광고를 공고 카드 사이에 넣는다(자바스크립트가 꺼져 있으면 목록 아래에 그대로 둔다).
+  const partners = Array.from(document.querySelectorAll(".partner-ad"));
+  for (const partner of partners) partner.remove();
   return (rows, now, empty, onSave) => {
     for (const chunk of chunks) chunk.replaceChildren();
     if (rows.length) {
+      const wide = window.matchMedia("(min-width: 768px)").matches;
+      const shown = partners.filter(ad => !ad.hidden && !(wide && ad.classList.contains("mobile-only")));
+      const items = withPartners(rows.map(row => card(row, now, onSave)), shown);
       chunks.forEach((chunk, index) => {
         const from = index * AD_EVERY;
-        const to = index === AD_MAX ? rows.length : from + AD_EVERY;
-        chunk.append(...rows.slice(from, to).map(row => card(row, now, onSave)));
+        const to = index === AD_MAX ? items.length : from + AD_EVERY;
+        chunk.append(...items.slice(from, to));
       });
     } else if (empty) {
       chunks[0].append(empty);
@@ -508,7 +524,7 @@ if (typeof module === "undefined") {
 
 if (typeof module !== "undefined") {
   module.exports = {
-    statusFor, deadline, matchesRegion, matchesState, feedAdsVisible, daysLeft, isUrgent, isNew, deadlineLabel, matchesAudience,
+    statusFor, deadline, matchesRegion, matchesState, feedAdsVisible, daysLeft, isUrgent, isNew, deadlineLabel, matchesAudience, withPartners,
   };
 } else if (document.body.dataset.page === "home" || document.body.dataset.page === "contests") {
   home();

@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { statusFor, deadline, matchesRegion, matchesState, feedAdsVisible, daysLeft, isUrgent, isNew, deadlineLabel, matchesAudience } = require("../app/site.js");
+const { statusFor, deadline, matchesRegion, matchesState, feedAdsVisible, daysLeft, isUrgent, isNew, deadlineLabel, matchesAudience, withPartners } = require("../app/site.js");
 
 test("신청 가능은 마감일을 모르는 공고까지 포함하고 마감된 공고는 뺀다", () => {
   const now = Date.parse("2026-12-15T01:00:00Z");
@@ -73,4 +73,13 @@ test("시작일을 모르는 공고와 공모전도 마감 전이면 접수 중�
   const now = Date.parse("2026-12-16T01:00:00Z");
   assert.equal(statusFor({ path: "contests", start: "", end: "2026-12-30" }, now), "open");
   assert.equal(statusFor({ start: "", end: "2026-12-30" }, now), "open");
+});
+
+test("제휴 광고는 공고 4건 뒤, 이후 8건마다 하나씩 들어간다", () => {
+  const cards = Array.from({ length: 30 }, (_, index) => index);
+  const items = withPartners(cards, ["A", "B", "C"]);
+  assert.deepEqual(["A", "B", "C"].map(ad => items.indexOf(ad)), [4, 13, 22]);
+  assert.equal(items.length, 33);
+  assert.deepEqual(withPartners([1, 2], ["A", "B"]), [1, 2, "A"]);
+  assert.deepEqual(withPartners([], ["A"]), []);
 });

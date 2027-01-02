@@ -790,7 +790,9 @@ def build(demo=False):
     partner_ads = read_json(DATA / "partners.json")
 
     def partner(place):
-        return partners.html(partners.pick(partner_ads, place, now.astimezone(KST).date(), preview=demo))
+        found = partners.pick(partner_ads, place, now.astimezone(KST).date(), preview=demo)
+        # 홈은 여러 개를 공고 카드 사이에 나눠 넣고(site.js), 가이드 글 아래에는 하나만 둔다.
+        return "".join(partners.html(ad) for ad in (found if place == "home" else found[:1]))
 
     fields, regions = landing_groups(rows, now)
     pages = ["weekly/"]

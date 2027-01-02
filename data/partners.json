@@ -2,8 +2,22 @@
   "enabled": true,
   "ads": [
     {
+      "id": "ppurio",
+      "places": [
+        "home"
+      ],
+      "title": "단체 문자 발송 서비스 뿌리오",
+      "text": "행사 안내와 공지를 한 번에 보내는 문자 서비스",
+      "button": "뿌리오 알아보기",
+      "url": "https://poery.me/t8stym6q55",
+      "end": "",
+      "mobile_only": false
+    },
+    {
       "id": "cobe-suwon-2027-01",
-      "place": "home",
+      "places": [
+        "home"
+      ],
       "title": "수원 코베 베이비페어 & 유아교육전 무료입장 신청",
       "text": "1월 28일(목)~31일(일) · 수원메쎄(수원역)",
       "button": "무료입장 신청하기",
@@ -13,11 +27,26 @@
     },
     {
       "id": "loss-adjuster",
-      "place": "guide",
+      "places": [
+        "home",
+        "guide"
+      ],
       "title": "농어업재해 손해평가사 자격증 과정 상담",
       "text": "40~60세 대상 · 합격시 수강료 환불(선착순 50명)",
       "button": "상담 신청하기",
       "url": "https://poery.me/t8stw7d1i8",
+      "end": "",
+      "mobile_only": false
+    },
+    {
+      "id": "modoo-clean",
+      "places": [
+        "home"
+      ],
+      "title": "이사·입주 청소업체 찾기, 모두클린",
+      "text": "이사청소·입주청소 업체를 찾아 상담받는 서비스",
+      "button": "청소업체 찾아보기",
+      "url": "https://poery.me/t8stym6q56",
       "end": "",
       "mobile_only": false
     }
