@@ -1,0 +1,25 @@
+{
+  "enabled": true,
+  "ads": [
+    {
+      "id": "cobe-suwon-2027-01",
+      "place": "home",
+      "title": "수원 코베 베이비페어 & 유아교육전 무료입장 신청",
+      "text": "1월 28일(목)~31일(일) · 수원메쎄(수원역)",
+      "button": "무료입장 신청하기",
+      "url": "https://poery.me/t8stw7ewee",
+      "end": "2027-01-30",
+      "mobile_only": true
+    },
+    {
+      "id": "loss-adjuster",
+      "place": "guide",
+      "title": "농어업재해 손해평가사 자격증 과정 상담",
+      "text": "40~60세 대상 · 합격시 수강료 환불(선착순 50명)",
+      "button": "상담 신청하기",
+      "url": "https://poery.me/t8stw7d1i8",
+      "end": "",
+      "mobile_only": false
+    }
+  ]
+}

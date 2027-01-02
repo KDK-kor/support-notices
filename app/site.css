@@ -105,6 +105,17 @@ input::placeholder { color: #66727d; opacity: 1; }
 .empty-icon::after { left: .85rem; top: .99rem; }
 .empty p { margin: .5rem 0 1.15rem; color: var(--muted); }
 
+/* 제휴 광고(텐핑) */
+.partner-ad { margin-block: 2rem; padding: 1.1rem 1.15rem; border: 1px dashed #b9c4cf; border-radius: var(--radius); background: var(--panel); word-break: keep-all; }
+.partner-ad p { margin: 0 0 .35rem; font-size: .92rem; }
+.partner-ad .partner-note { margin-bottom: .6rem; color: var(--muted); font-size: .82rem; }
+.partner-note strong { padding: .1rem .4rem; margin-right: .2rem; border: 1px solid currentColor; border-radius: 5px; font-size: .75rem; }
+.partner-ad .partner-title { font-size: 1.02rem; font-weight: 750; }
+.partner-ad .button { margin-top: .5rem; }
+#results .partner-ad { margin-block: 0; }
+.partner-ad[hidden] { display: none; }
+@media (min-width: 768px) { .partner-ad.mobile-only { display: none; } }
+
 /* 버튼 */
 .button { display: inline-flex; align-items: center; justify-content: center; padding: .5rem 1.1rem; min-height: 2.8rem; text-align: center; border: 1px solid transparent; border-radius: 10px; cursor: pointer; font-weight: 750; font-size: .93rem; }
 .button:hover { text-decoration: none; }

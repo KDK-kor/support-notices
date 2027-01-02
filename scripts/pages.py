@@ -3,8 +3,8 @@ import html
 import re
 from urllib.parse import quote
 
-POLICY_DATE = "2026-12-17"
-TERMS_DATE = "2026-12-17"
+POLICY_DATE = "2027-01-03"
+TERMS_DATE = "2027-01-03"
 EMAIL_PATTERN = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 
 
@@ -186,7 +186,7 @@ def terms(site_name, settings):
 </ul>
 
 <h2>제7조 (광고)</h2>
-<p>사이트는 운영비 마련을 위해 Google 애드센스 등 광고를 표시할 수 있어요. 광고 내용과 광고주가 제공하는 상품·서비스는 사이트가 보증하지 않으며, 광고와 관련한 거래는 이용자와 광고주 사이의 일이에요. 광고 쿠키에 관한 내용은 <a href="../privacy/">개인정보처리방침</a>에 있어요.</p>
+<p>사이트는 운영비 마련을 위해 Google 애드센스, 텐핑 등 광고를 표시할 수 있어요. 텐핑 광고는 "광고"라고 표시하며, 이용자가 그 링크로 신청하면 운영자가 광고업체로부터 대가를 받아요. 광고 내용과 광고주가 제공하는 상품·서비스는 사이트가 보증하지 않으며, 광고와 관련한 거래는 이용자와 광고주 사이의 일이에요. 광고 쿠키에 관한 내용은 <a href="../privacy/">개인정보처리방침</a>에 있어요.</p>
 
 <h2>제8조 (외부 사이트 연결)</h2>
 <p>공고마다 주최 기관의 공식 사이트로 연결돼요. 연결된 사이트의 내용과 이용은 그 사이트의 약관과 정책을 따릅니다.</p>
@@ -281,7 +281,8 @@ def privacy(site_name, settings):
 <p>사이트는 GitHub Pages(GitHub, Inc.)에서 제공돼요. 보안과 서비스 운영을 위해 GitHub가 접속자의 IP 주소 등 접속 기록을 처리할 수 있으며, 이는 <a href="https://docs.github.com/ko/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub 개인정보 처리방침</a>을 따릅니다. 사이트 운영자는 이 기록을 받거나 보관하지 않아요.</p>"""),
         ("광고와 쿠키", """
 <ul>
-<li>사이트는 운영비 마련을 위해 Google 애드센스 광고를 표시할 수 있어요.</li>
+<li>사이트는 운영비 마련을 위해 Google 애드센스와 텐핑 광고를 표시할 수 있어요.</li>
+<li>텐핑 광고는 글과 링크로만 보여 줘요. 링크를 누르면 텐핑과 광고주의 사이트로 이동하며, 그곳에서 신청 실적 확인을 위한 접속 정보와 이용자가 직접 입력한 정보가 처리될 수 있어요. 이 정보의 처리는 <a href="https://tenping.kr/Common/Privacy" target="_blank" rel="noopener noreferrer">텐핑 개인정보처리방침</a>과 광고주의 방침을 따르고, 사이트 운영자는 이용자가 입력한 정보를 받지 않아요.</li>
 <li>Google을 비롯한 제3자 광고 사업자는 쿠키를 사용하여 이용자가 이 사이트나 다른 사이트를 방문한 기록을 바탕으로 광고를 표시할 수 있어요.</li>
 <li>Google은 광고 쿠키를 사용해 이용자의 이 사이트 및 다른 사이트 방문 정보를 바탕으로 맞춤 광고를 제공할 수 있어요. 자세한 내용은 <a href="https://policies.google.com/technologies/ads?hl=ko" target="_blank" rel="noopener noreferrer">Google 광고 정책</a>에서 확인할 수 있어요.</li>
 <li>맞춤 광고는 <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">Google 광고 설정</a>에서 끌 수 있고, 제3자 사업자의 맞춤 광고 쿠키는 <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info</a>에서 거부할 수 있어요.</li>

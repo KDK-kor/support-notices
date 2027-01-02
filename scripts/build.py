@@ -14,6 +14,7 @@ from urllib.parse import urlencode
 import contests
 import guides
 import pages as info
+import partners
 from catalog import KST, REGIONS, ROOT, TOPICS, merge_rows, normalize, notice_key, read_csv, read_json
 
 APP = ROOT / "app"
@@ -559,7 +560,7 @@ def report_box(report):
             f'<a class="button secondary" href="{esc(report)}"{target}>공고 제보하기</a></aside>')
 
 
-def home(rows, ads, demo, now, browse, report):
+def home(rows, ads, demo, now, browse, report, partner=""):
     status_options = (
         '<option value="active" selected>신청 가능</option>'
         '<option value="open">접수 중</option><option value="soon">접수 예정</option>'
@@ -593,6 +594,7 @@ def home(rows, ads, demo, now, browse, report):
 <div id="results">{static_cards(by_deadline([row for row in rows if is_active(row, now)]), now, "")}</div>
 <noscript>공고를 검색하려면 브라우저에서 JavaScript를 켜 주세요.</noscript>
 </section>
+{partner}
 {report_box(report)}
 {browse}
 </main>
@@ -783,12 +785,19 @@ def build(demo=False):
 
     def fix_for(row, path):
         return info.fix_request(SITE_NAME, email, row["title"], f"{url}/{path}" if url else path) if email else ""
+
+    # 제휴 광고(텐핑). data/partners.json의 enabled가 true일 때만 나온다. 데모 빌드에서는 미리보기로 항상 보여 준다.
+    partner_ads = read_json(DATA / "partners.json")
+
+    def partner(place):
+        return partners.html(partners.pick(partner_ads, place, now.astimezone(KST).date(), preview=demo))
+
     fields, regions = landing_groups(rows, now)
     pages = ["weekly/"]
     write(staging / "index.html", page(
         HOME_TITLE, SITE_DESCRIPTION,
         home(rows, ads, demo, now, browse_html(active_only(fields, now), active_only(regions, now), ""),
-             report or ("contact/#report" if email else "")),
+             report or ("contact/#report" if email else ""), partner("home")),
         verification=verify, page_id="home", head=home_head, report=report,
     ))
     for kind, groups, slugs in (("field", fields, FIELD_SLUGS), ("region", regions, REGION_SLUGS)):
@@ -831,7 +840,7 @@ def build(demo=False):
         title = f"{guides.title_of(guide, SITE_NAME)} | {SITE_NAME}"
         pages.append(path)
         write(staging / path / "index.html", page(
-            title, guide["summary"], guides.article(guide, SITE_NAME, posts), base="../../", page_id="info",
+            title, guide["summary"], guides.article(guide, SITE_NAME, posts, partner("guide")), base="../../", page_id="info",
             head=noindex if demo else seo_head(url, path, title, guide["summary"], "article"), report=report))
     for row in rows:
         reviewed = (row["ad_reviewed"] == "yes"

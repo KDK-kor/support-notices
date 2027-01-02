@@ -367,7 +367,7 @@ def related(guide, posts):
     return (same + rest)[:RELATED]
 
 
-def article(guide, site_name, posts=()):
+def article(guide, site_name, posts=(), partner=""):
     others = "".join(
         f'<li><a href="../{other["slug"]}/">{esc(title_of(other, site_name))}</a></li>'
         for other in GUIDES if other["slug"] != guide["slug"])
@@ -386,5 +386,6 @@ def article(guide, site_name, posts=()):
 {more_html}
 <h2>기본 가이드</h2>
 <ul>{others}</ul>
+{partner}
 </main>
 """

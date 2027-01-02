@@ -246,6 +246,9 @@ function feed(results, ads) {
       results.append(place);
     }
   }
+  // 제휴 광고가 있으면 처음 6건 바로 뒤로 옮긴다(자바스크립트가 꺼져 있으면 목록 아래에 그대로 둔다).
+  const partner = document.querySelector(".partner-ad");
+  if (partner) chunks[0].after(partner);
   return (rows, now, empty, onSave) => {
     for (const chunk of chunks) chunk.replaceChildren();
     if (rows.length) {
@@ -490,7 +493,18 @@ function installable() {
   window.addEventListener("appinstalled", () => { button.hidden = true; });
 }
 
-if (typeof module === "undefined") installable();
+// 기간이 끝난 제휴 광고는 다음 빌드 전이라도 숨긴다.
+function hideEndedPartnerAds() {
+  document.querySelectorAll(".partner-ad[data-end]").forEach(ad => {
+    const end = ad.dataset.end;
+    if (end && Date.now() > new Date(end + "T23:59:59+09:00").getTime()) ad.hidden = true;
+  });
+}
+
+if (typeof module === "undefined") {
+  installable();
+  hideEndedPartnerAds();
+}
 
 if (typeof module !== "undefined") {
   module.exports = {
