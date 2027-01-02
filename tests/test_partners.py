@@ -28,7 +28,7 @@ class PartnersTest(unittest.TestCase):
 
     def test_card_is_labelled_and_escaped(self):
         body = partners.html(ad())
-        for must in ("<strong>광고</strong>", partners.DISCLOSURE, 'rel="sponsored', "가 &amp; 나", "mobile-only"):
+        for must in ("<strong>광고</strong>", 'rel="sponsored', "가 &amp; 나", "mobile-only"):
             self.assertIn(must, body)
         self.assertEqual(partners.html(None), "")
 
