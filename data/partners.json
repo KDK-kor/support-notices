@@ -15,6 +15,18 @@
       "mobile_only": false
     },
     {
+      "id": "chatgpt-side-job",
+      "places": [
+        "contests"
+      ],
+      "title": "ChatGPT 활용 부업 온라인 강의",
+      "text": "블로그·유튜브에 ChatGPT를 쓰는 방법을 다룬 유료 강의",
+      "button": "강의 알아보기",
+      "url": "https://poery.me/t8styncjhv",
+      "end": "",
+      "mobile_only": false
+    },
+    {
       "id": "sk-rentacar-jeju",
       "places": [
         "home",
@@ -24,6 +36,18 @@
       "text": "제주 단기 렌터카 · 카시트·유모차 50% 할인",
       "button": "렌터카 알아보기",
       "url": "https://poery.me/t8stym831f",
+      "end": "",
+      "mobile_only": false
+    },
+    {
+      "id": "shorts-side-job",
+      "places": [
+        "contests"
+      ],
+      "title": "유튜브 쇼츠 부업 전자책·강의",
+      "text": "주제 정하기부터 제목·채널 설정까지(2024년 5월판)",
+      "button": "전자책 알아보기",
+      "url": "https://poery.me/t8styncyxn",
       "end": "",
       "mobile_only": false
     },
@@ -50,6 +74,18 @@
       "text": "여러 이사업체의 견적을 비교하는 서비스",
       "button": "이사 견적 알아보기",
       "url": "https://poery.me/t8stym8wbq",
+      "end": "",
+      "mobile_only": false
+    },
+    {
+      "id": "promo-goods-startup",
+      "places": [
+        "contests"
+      ],
+      "title": "판촉물 부업·창업 상담, 대한판촉",
+      "text": "창업비 48만원 · 무점포·무재고 방식",
+      "button": "상담 신청하기",
+      "url": "https://poery.me/t8styncq7x",
       "end": "",
       "mobile_only": false
     },
