@@ -15,6 +15,19 @@
       "mobile_only": false
     },
     {
+      "id": "sk-rentacar-jeju",
+      "places": [
+        "home",
+        "contests"
+      ],
+      "title": "제주 여행 SK렌터카 예약",
+      "text": "제주 단기 렌터카 · 카시트·유모차 50% 할인",
+      "button": "렌터카 알아보기",
+      "url": "https://poery.me/t8stym831f",
+      "end": "",
+      "mobile_only": false
+    },
+    {
       "id": "cobe-suwon-2027-01",
       "places": [
         "home",
@@ -26,6 +39,19 @@
       "url": "https://poery.me/t8stw7ewee",
       "end": "2027-01-30",
       "mobile_only": true
+    },
+    {
+      "id": "modoo-move",
+      "places": [
+        "home",
+        "contests"
+      ],
+      "title": "포장이사 견적 비교, 모두이사",
+      "text": "여러 이사업체의 견적을 비교하는 서비스",
+      "button": "이사 견적 알아보기",
+      "url": "https://poery.me/t8stym8wbq",
+      "end": "",
+      "mobile_only": false
     },
     {
       "id": "elihigh",
@@ -52,6 +78,33 @@
       "text": "40~60세 대상 · 합격시 수강료 환불(선착순 50명)",
       "button": "상담 신청하기",
       "url": "https://poery.me/t8stw7d1i8",
+      "end": "",
+      "mobile_only": false
+    },
+    {
+      "id": "phonegabi",
+      "places": [
+        "home",
+        "contests"
+      ],
+      "title": "안 쓰는 중고폰 팔기, 폰가비",
+      "text": "중고폰 매입 견적을 받아 보는 서비스",
+      "button": "매입 견적 알아보기",
+      "url": "https://poery.me/t8stym8ol2",
+      "end": "",
+      "mobile_only": false
+    },
+    {
+      "id": "mbest",
+      "places": [
+        "home",
+        "contests"
+      ],
+      "title": "중등 인강 엠베스트 7일 무료체험",
+      "text": "중1~중3 자녀를 둔 학부모 대상",
+      "note": "이 게시물은 광고성 내용을 포함하고 있으며, 일정액의 수수료를 제공받을 수 있습니다.",
+      "button": "무료체험 신청하기",
+      "url": "https://poery.me/t8stym8ol3",
       "end": "",
       "mobile_only": false
     },
