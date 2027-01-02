@@ -87,7 +87,7 @@ def card_data(row):
         "start", "end", "welfare", "checked_on", "added_on")}
 
 
-def hub(rows, cards, scripts):
+def hub(rows, cards, scripts, partner=""):
     """공모전 목록. rows는 마감되지 않은 공모전, cards는 미리 그린 카드 HTML."""
     esc = html.escape
     counts = {name: sum(name in row["fields"].split("|") for row in rows) for name in TOPICS}
@@ -118,6 +118,7 @@ def hub(rows, cards, scripts):
 <h2 id="results-title" class="result-count">공모전 <span id="result-count" aria-live="polite">{len(rows)}건</span></h2>
 <div id="results">{cards}</div>
 </section>
+{partner}
 <p class="contest-note">참가 전에 주최 측 안내에서 작품 저작권, 상금 지급 조건, 참가비가 있는지 꼭 확인하세요.</p>
 </main>
 {scripts}

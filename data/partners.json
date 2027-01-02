@@ -4,7 +4,8 @@
     {
       "id": "ppurio",
       "places": [
-        "home"
+        "home",
+        "contests"
       ],
       "title": "단체 문자 발송 서비스 뿌리오",
       "text": "행사 안내와 공지를 한 번에 보내는 문자 서비스",
@@ -16,7 +17,8 @@
     {
       "id": "cobe-suwon-2027-01",
       "places": [
-        "home"
+        "home",
+        "contests"
       ],
       "title": "수원 코베 베이비페어 & 유아교육전 무료입장 신청",
       "text": "1월 28일(목)~31일(일) · 수원메쎄(수원역)",
@@ -26,9 +28,24 @@
       "mobile_only": true
     },
     {
+      "id": "elihigh",
+      "places": [
+        "home",
+        "contests"
+      ],
+      "title": "초등 인강 엘리하이 10일 무료체험",
+      "text": "초등학생 자녀를 둔 학부모 대상 · 초등 전 과목 강의",
+      "note": "이 게시물은 광고성 내용을 포함하고 있으며, 일정액의 수수료를 제공받을 수 있습니다.",
+      "button": "무료체험 신청하기",
+      "url": "https://poery.me/t8stym6q58",
+      "end": "",
+      "mobile_only": false
+    },
+    {
       "id": "loss-adjuster",
       "places": [
         "home",
+        "contests",
         "guide"
       ],
       "title": "농어업재해 손해평가사 자격증 과정 상담",
@@ -41,7 +58,8 @@
     {
       "id": "modoo-clean",
       "places": [
-        "home"
+        "home",
+        "contests"
       ],
       "title": "이사·입주 청소업체 찾기, 모두클린",
       "text": "이사청소·입주청소 업체를 찾아 상담받는 서비스",

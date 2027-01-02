@@ -791,8 +791,8 @@ def build(demo=False):
 
     def partner(place):
         found = partners.pick(partner_ads, place, now.astimezone(KST).date(), preview=demo)
-        # 홈은 여러 개를 공고 카드 사이에 나눠 넣고(site.js), 가이드 글 아래에는 하나만 둔다.
-        return "".join(partners.html(ad) for ad in (found if place == "home" else found[:1]))
+        # 홈과 공모전은 여러 개를 카드 사이에 나눠 넣고(site.js), 가이드 글 아래에는 하나만 둔다.
+        return "".join(partners.html(ad) for ad in (found[:1] if place == "guide" else found))
 
     fields, regions = landing_groups(rows, now)
     pages = ["weekly/"]
@@ -865,7 +865,8 @@ def build(demo=False):
     write(staging / "contests" / "index.html", page(
         contest_title, contest_description,
         contests.hub(live, static_cards(live, now, "../"),
-                     json_script("notices", [contests.card_data(row) for row in live]) + json_script("ads", ads)),
+                     json_script("notices", [contests.card_data(row) for row in live]) + json_script("ads", ads),
+                     partner("contests")),
         base="../", page_id="contests", report=report,
         head=noindex if demo else seo_head(url, "contests/", contest_title, contest_description)))
     for row in entries:

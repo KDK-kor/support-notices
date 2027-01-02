@@ -31,6 +31,12 @@ class PartnersTest(unittest.TestCase):
         for must in ("<strong>광고</strong>", 'rel="sponsored', "가 &amp; 나", "mobile-only"):
             self.assertIn(must, body)
 
+    def test_required_note_only_where_campaign_asks(self):
+        self.assertIn('<strong>광고</strong></p>', partners.html(ad()))
+        elihigh = next(item for item in CONFIG["ads"] if item["id"] == "elihigh")
+        self.assertIn("일정액의 수수료를 제공받을 수 있습니다.", partners.html(elihigh))
+        self.assertIn("10일", elihigh["title"] + elihigh["text"])
+
     def test_bad_link_is_rejected(self):
         with self.assertRaises(ValueError):
             partners.check(ad(url="https://example.com/abc"))

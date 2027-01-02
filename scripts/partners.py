@@ -3,7 +3,7 @@ import re
 from datetime import date
 from html import escape as esc
 
-PLACES = {"home", "guide"}  # home: 공고 카드 사이, guide: 가이드 글 아래
+PLACES = {"home", "contests", "guide"}  # home: 공고 카드 사이, contests: 공모전 카드 사이, guide: 가이드 글 아래
 HOSTS = r"https://(?:poery\.me|10p\.kr)/[A-Za-z0-9]+"
 
 
@@ -28,9 +28,11 @@ def pick(config, place, today, preview=False):
 
 def html(ad):
     small = " mobile-only" if ad["mobile_only"] else ""
+    # note: 텐핑 캠페인이 꼭 넣으라고 정한 문구가 있을 때만 쓴다.
+    note = f' {esc(ad["note"])}' if ad.get("note") else ""
     # data-end: 매일 빌드 전이라도 기간이 지나면 site.js가 숨긴다.
     return (f'<aside class="partner-ad{small}" aria-label="광고" data-end="{esc(ad["end"])}">'
-            f'<p class="partner-note"><strong>광고</strong></p>'
+            f'<p class="partner-note"><strong>광고</strong>{note}</p>'
             f'<p class="partner-title">{esc(ad["title"])}</p><p>{esc(ad["text"])}</p>'
             f'<a class="button secondary" href="{esc(ad["url"])}" target="_blank" rel="sponsored nofollow noopener">{esc(ad["button"])}</a>'
             '</aside>')
